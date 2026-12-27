@@ -1,0 +1,91 @@
+// 波可龍 APP 純邏輯（node 可測）：搜尋/篩選/排序/扭蛋標示/評價色階
+(function (global) {
+  'use strict';
+
+  function ratingClass(rating) {
+    if (rating == null) return 'rating-none';
+    if (rating >= 10) return 'rating-gold';
+    if (rating >= 9) return 'rating-orange';
+    if (rating >= 8) return 'rating-teal';
+    if (rating >= 7) return 'rating-slate';
+    return 'rating-gray';
+  }
+
+  function matchesQuery(c, q) {
+    if (!q) return true;
+    var s = String(q).trim().toLowerCase().replace(/^no\.?/, '');
+    if (!s) return true;
+    if (String(c.dexNo) === s) return true;
+    return (c.nameZh && c.nameZh.toLowerCase().indexOf(s) >= 0) ||
+           (c.nameJa && c.nameJa.toLowerCase().indexOf(s) >= 0);
+  }
+
+  // opts: {query, element, favoritesOnly, favorites:Set/array, minRating, typeZh, effect, soulJa, sort}
+  function filterCharacters(chars, opts) {
+    opts = opts || {};
+    var favs = opts.favorites instanceof Set ? opts.favorites : new Set(opts.favorites || []);
+    var out = chars.filter(function (c) {
+      if (!matchesQuery(c, opts.query)) return false;
+      if (opts.element && c.mainElement !== opts.element) return false;
+      if (opts.favoritesOnly && !favs.has(c.dexNo)) return false;
+      if (opts.minRating && (c.rating == null || c.rating < opts.minRating)) return false;
+      if (opts.typeZh && !(c.typesZh || []).includes(opts.typeZh)) return false;
+      if (opts.effect && !(c.effectLabels || []).includes(opts.effect)) return false;
+      if (opts.soulJa && !(c.recSouls || []).some(function (s) { return s.ja === opts.soulJa; })) return false;
+      return true;
+    });
+    var sort = opts.sort || 'newest';
+    out.sort(function (a, b) {
+      if (sort === 'rating') return (b.rating || 0) - (a.rating || 0) || b.dexNo - a.dexNo;
+      if (sort === 'dexAsc') return a.dexNo - b.dexNo;
+      if (sort === 'dexDesc' || sort === 'newest') return b.dexNo - a.dexNo;
+      return b.dexNo - a.dexNo;
+    });
+    return out;
+  }
+
+  // 扭蛋 pickup 標示：★7 直接入手 / 抽到 ○○ → 進化成 ★7 / 中性標示
+  function gachaLabel(p) {
+    if (!p) return '';
+    if (p.baseRarity === 7 && p.character) return '★7 直接入手';
+    var evolved = p.evolved || [];
+    if (evolved.length > 1) {
+      return '抽到 ' + p.nameJa + ' → 進化成 ★7（' + evolved.length + ' 種形態）';
+    }
+    if (evolved.length === 1) {
+      var target = (p.maxForm && p.maxForm.nameJa) || evolved[0].nameJa;
+      return '抽到 ' + p.nameJa + ' → 進化成 ★7' + (target && target !== p.nameJa ? '（' + target + '）' : '');
+    }
+    if (p.maxRarity === 7 && p.maxForm) return '進化後 ★7（' + p.maxForm.nameJa + '）';
+    return '★' + (p.maxRarity || '?') + ' 角色';
+  }
+
+  function gachaTargetDex(p) {
+    if (!p) return null;
+    if (p.character && p.character.dexNo) return p.character.dexNo;
+    if (p.maxForm && p.maxForm.dexNo) return p.maxForm.dexNo;
+    if (p.evolved && p.evolved[0] && p.evolved[0].dexNo) return p.evolved[0].dexNo;
+    return p.dexNo || null;
+  }
+
+  // 扭蛋是否進行中：endsAt 為 null（常駐）或尚未到期
+  function isBannerActive(b, now) {
+    if (!b) return false;
+    if (b.endsAt == null) return true;
+    return b.endsAt > (now == null ? Date.now() : now);
+  }
+  function splitBanners(banners, now) {
+    var active = [], ended = [];
+    (banners || []).forEach(function (b) {
+      (isBannerActive(b, now) ? active : ended).push(b);
+    });
+    return { active: active, ended: ended };
+  }
+
+  var api = { ratingClass: ratingClass, matchesQuery: matchesQuery,
+              filterCharacters: filterCharacters, gachaLabel: gachaLabel,
+              gachaTargetDex: gachaTargetDex, isBannerActive: isBannerActive,
+              splitBanners: splitBanners };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  global.PokodanLogic = api;
+})(typeof window !== 'undefined' ? window : globalThis);
