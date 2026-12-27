@@ -6,101 +6,103 @@
 <title>波可龍迷宮攻略</title>
 <style>
 :root{
-  --bg:#e8ebfa; --card:#ffffff; --text:#1b2145; --muted:#5b6285;
-  --accent:#4f46c8; --gold:#b8860b; --border:#d5d9f2; --chip:#eef0fd;
+  --bg:#e8ebfa; --card:#ffffff; --text:#1b2145; --muted:#5d6690;
+  --accent:#4f46c8; --gold:#b8860b; --border:#ccd2f2; --chip:#eef0fd; --dim:#5d6690; --onaccent:#fff;
   --radius:16px;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#11162e; --card:#1e2547; --text:#eef0ff; --muted:#a7add6;
-         --accent:#8b7ff0; --gold:#ffd34d; --border:#333c6e; --chip:#272f57; }
+  :root{ --bg:#11162e; --card:#1e2547; --text:#eef0ff; --muted:#9aa6d6;
+         --accent:#8b7ff0; --gold:#ffd34d; --border:#39437a; --chip:#262f57; --dim:#9aa6d6; --onaccent:#141a33; }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--text);
-  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:15px}
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:16px}
 .ja{font-family:"Hiragino Sans","Noto Sans JP","Noto Sans TC",sans-serif}
-header{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 12px 8px;
+header{position:sticky;top:0;z-index:20;background:var(--bg);padding:0 16px 6px;
   padding-top:calc(10px + env(safe-area-inset-top))}
-h1{font-size:19px;margin:0 0 8px;font-weight:800}
-h1 .sub{font-size:13px;color:var(--muted);font-weight:600;margin-left:6px}
-.tabs{display:flex;gap:6px}
-.tab{flex:1;border:none;border-radius:16px;padding:9px 2px;font-size:14px;font-weight:700;
-  background:var(--card);color:var(--muted);cursor:pointer}
+h1{font-size:18px;line-height:24px;margin:0;padding-top:8px;font-weight:900;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+h1 .sub{font-size:14px;color:var(--dim);font-weight:700}
+.tabs{display:flex;gap:6px;padding-top:6px}
+.tab{flex:1;min-width:0;white-space:nowrap;border:1px solid var(--border);border-radius:16px;padding:6px 4px;min-height:36px;font-size:14px;font-weight:700;
+  background:var(--card);color:var(--text);cursor:pointer}
 .tab.on{color:#fff}
-.tab[data-tab="chars"].on{background:var(--accent)}
+.tab[data-tab="chars"].on{background:var(--accent);color:var(--onaccent)}
 .tab[data-tab="gacha"].on{background:#b45309}
 .tab[data-tab^="collab"].on{background:#7c2d5e}
 .tab[data-tab="tower"].on{background:#0e6e5c}
-.searchrow{display:flex;gap:8px;margin-top:10px}
-.searchrow input{flex:1;border:1px solid var(--border);border-radius:12px;padding:10px 12px;
-  font-size:15px;background:var(--card);color:var(--text);min-width:0}
-.favbtn{border:1px solid var(--border);border-radius:12px;padding:0 14px;font-weight:700;
-  background:var(--card);color:var(--muted);cursor:pointer;font-size:14px}
+.searchrow{display:flex;align-items:center;gap:8px;padding-top:8px}
+.searchrow input{flex:1;border:1px solid var(--border);border-radius:16px;padding:6px 12px;min-height:36px;
+  font-size:16px;background:var(--card);color:var(--text);min-width:0}
+.favbtn{border:1px solid var(--border);border-radius:16px;padding:6px 12px;min-height:36px;font-weight:700;white-space:nowrap;
+  background:var(--card);color:var(--text);cursor:pointer;font-size:16px}
 .favbtn.on{background:#ff5d8f;border-color:#ff5d8f;color:#fff}
-.statusrow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.statusrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:8px;font-size:14px;color:var(--dim)}
 .statusrow .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pill{border:1px solid var(--border);background:var(--card);color:var(--text);
-  border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
-.chips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.chip{border:1px solid var(--border);background:var(--chip);color:var(--text);
-  border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:700;cursor:pointer}
+  border-radius:999px;padding:4px 10px;font-size:14px;min-height:36px;font-weight:700;cursor:pointer;white-space:nowrap}
+.chips{display:flex;gap:4px;padding:6px 0;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--border);background:var(--card);color:var(--text);
+  border-radius:999px;padding:4px 8px;min-height:36px;font-size:14px;font-weight:500;cursor:pointer}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.chip.el-火.on{background:#dc2626;border-color:#dc2626}
-.chip.el-水.on{background:#2563eb;border-color:#2563eb}
-.chip.el-森.on{background:#16a34a;border-color:#16a34a}
-.chip.el-雷.on{background:#d97706;border-color:#d97706}
-.chip.el-無.on{background:#64748b;border-color:#64748b}
-.filterpanel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+.chip.el-火.on{background:#ff6b4a;border-color:#ff6b4a}
+.chip.el-水.on{background:#3fa9f5;border-color:#3fa9f5}
+.chip.el-森.on{background:#4cc96f;border-color:#4cc96f}
+.chip.el-雷.on{background:#e8a90c;border-color:#e8a90c}
+.chip.el-無.on{background:#8a93b8;border-color:#8a93b8}
+.filterpanel{background:var(--card);border:1px solid var(--border);border-radius:16px;
   padding:12px;margin-top:8px;display:none}
-.filterpanel.open{display:block}
+.filterpanel.open{display:flex;flex-direction:column;gap:10px}
 .filterpanel label{display:block;font-size:12.5px;color:var(--muted);font-weight:700;margin:8px 0 4px}
 .filterpanel select{width:100%;padding:9px;border:1px solid var(--border);border-radius:10px;
   background:var(--card);color:var(--text);font-size:14px}
-main{padding:4px 12px 28px}
-.countline{font-size:13px;color:var(--muted);margin:8px 2px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+main{max-width:1024px;margin:0 auto;padding:0 16px 40px}
+.countline{font-size:14px;line-height:24px;color:var(--dim);padding:4px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:1024px){.grid{grid-template-columns:repeat(4,1fr)}}
-.card{background:var(--card);border-radius:var(--radius);overflow:hidden;cursor:pointer;
-  border:2px solid transparent;box-shadow:0 1px 4px rgba(27,33,69,.08)}
-.card.gold{border-color:var(--gold);box-shadow:0 0 12px rgba(255,193,7,.55)}
-.card.orange{border-color:#ea580c}
-.band{position:relative;height:92px;display:flex;align-items:center;justify-content:center}
-.band.火{background:linear-gradient(135deg,#fecaca,#f87171)}
-.band.水{background:linear-gradient(135deg,#bfdbfe,#60a5fa)}
-.band.森{background:linear-gradient(135deg,#bbf7d0,#4ade80)}
-.band.雷{background:linear-gradient(135deg,#fde68a,#fbbf24)}
-.band.無{background:linear-gradient(135deg,#e2e8f0,#94a3b8)}
-.band img{width:72px;height:72px;border-radius:14px;object-fit:cover;background:rgba(255,255,255,.6)}
-.band .ph{width:72px;height:72px;border-radius:14px;background:rgba(255,255,255,.65);
-  display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#475569}
-.elbadge{position:absolute;left:8px;bottom:8px;display:flex;gap:4px}
-.elbadge span{width:22px;height:22px;border-radius:50%;color:#fff;font-size:12px;font-weight:800;
-  display:flex;align-items:center;justify-content:center;border:2px solid #fff}
-.el-火{background:#dc2626}.el-水{background:#2563eb}.el-森{background:#16a34a}
-.el-雷{background:#d97706}.el-無{background:#64748b}
-.heart{position:absolute;right:6px;top:6px;border:none;background:rgba(255,255,255,.85);
-  width:30px;height:30px;border-radius:50%;font-size:16px;color:#cbd5e1;cursor:pointer;line-height:1}
-.heart.on{color:#ff5d8f}
-.cardbody{padding:8px 10px 10px}
-.stars{color:var(--gold);font-size:12px;letter-spacing:1px}
-.dexno{font-size:11.5px;color:var(--muted)}
-.namezh{font-weight:800;font-size:14.5px;line-height:1.3;margin:2px 0}
-.nameja{font-size:12px;color:var(--muted);line-height:1.3}
+.card{background:var(--card);border-radius:24px;overflow:hidden;cursor:pointer;height:100%;
+  border:1px solid var(--border)}
+.card.gold{border:2px solid #f5b301;box-shadow:0 0 0 1px rgba(255,211,77,.4),0 2px 10px rgba(245,179,1,.25)}
+.card.orange{border:2px solid #ea580c}
+.band{position:relative;height:96px;display:flex;align-items:flex-end;justify-content:space-between;padding:12px}
+.band.火{background:linear-gradient(135deg,#ff6b4a,#ff6b4a99)}
+.band.水{background:linear-gradient(135deg,#3fa9f5,#3fa9f599)}
+.band.森{background:linear-gradient(135deg,#4cc96f,#4cc96f99)}
+.band.雷{background:linear-gradient(135deg,#e8a90c,#e8a90c99)}
+.band.無{background:linear-gradient(135deg,#8a93b8,#8a93b899)}
+.band img{width:72px;height:72px;border-radius:16px;object-fit:cover;background:rgba(255,255,255,.25)}
+.band .ph{width:72px;height:72px;border-radius:16px;background:rgba(255,255,255,.25);
+  display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:rgba(255,255,255,.95)}
+.elbadge{display:flex;gap:4px}
+.elbadge span{width:24px;height:24px;border-radius:50%;color:#fff;font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center}
+.el-火{background:#ff6b4a}.el-水{background:#3fa9f5}.el-森{background:#4cc96f}
+.el-雷{background:#e8a90c}.el-光{background:#d9a514}.el-闇{background:#9a63e0}.el-無{background:#8a93b8}
+.heart{position:absolute;right:8px;top:8px;border:none;background:rgba(0,0,0,.25);
+  width:36px;height:36px;border-radius:50%;font-size:18px;color:#fff;cursor:pointer;line-height:1}
+.heart.on{color:#ff8fb3}
+.cardbody{padding:12px;display:flex;flex-direction:column}
+.stars{color:var(--gold);font-size:12px;letter-spacing:-.5px}
+.dexno{font-size:13px;font-weight:900;background:var(--chip);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.namezh{font-weight:700;font-size:15px;line-height:20px;margin-top:4px;min-height:40px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nameja{font-size:11px;color:var(--dim);line-height:16px;margin-top:2px;min-height:32px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .meta{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
-.rating{display:inline-block;border-radius:8px;padding:1px 8px;font-weight:800;font-size:13px;color:#fff}
-.rating-gold{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#713f12}
+.rating{display:inline-flex;align-items:baseline;gap:4px;border-radius:999px;padding:2px 8px;font-weight:900;font-size:14px;color:#fff}
+.rating small{font-size:10px;font-weight:600}
+.rating-gold{background:linear-gradient(135deg,#ffd34d,#f5b301);color:#3a2a00}
 .rating-orange{background:#ea580c}.rating-teal{background:#0e9594}
-.rating-slate{background:#64748b}.rating-gray{background:#9ca3af}.rating-none{background:#cbd5e1}
+.rating-slate{background:#5d6690}.rating-gray{background:#9aa0b5}.rating-none{background:#9aa0b5}
 .soulchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.soulchips span{background:var(--chip);border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:700}
-.loadmore{display:block;width:100%;margin:14px 0 4px;padding:12px;border:none;border-radius:14px;
+.soulchips span{background:#7c4dff;color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;line-height:16px}
+.soulchips span.derived{background:#8a93b8}
+.loadmore{display:block;margin:24px auto 4px;padding:8px 24px;border:none;border-radius:999px;
   background:var(--accent);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
 .empty{text-align:center;color:var(--muted);padding:44px 16px;font-size:15px}
-.footer{font-size:12px;color:var(--muted);text-align:center;margin-top:16px;line-height:1.6}
+.footer{font-size:12px;color:var(--dim);margin-top:16px;line-height:20px}
 .sheetwrap{position:fixed;inset:0;background:rgba(10,12,30,.5);z-index:40;display:none}
 .sheetwrap.open{display:block}
-.sheet{position:absolute;left:0;right:0;bottom:0;top:6%;background:var(--bg);
-  border-radius:20px 20px 0 0;overflow-y:auto;padding:14px 14px 32px}
+.sheet{position:absolute;inset:0;background:var(--bg);overflow-y:auto;padding:0 16px 48px}
+.sheetinner{max-width:768px;margin:0 auto}
 .sheet .close{position:sticky;top:0;float:right;border:none;background:var(--card);
   width:34px;height:34px;border-radius:50%;font-size:17px;cursor:pointer;color:var(--text);
   box-shadow:0 1px 4px rgba(0,0,0,.15);z-index:2}
@@ -108,19 +110,18 @@ main{padding:4px 12px 28px}
 .dhead img,.dhead .ph{width:84px;height:84px;border-radius:16px;object-fit:cover;background:var(--card)}
 .dhead .ph{display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:#475569}
 .dhead h2{margin:0;font-size:19px;line-height:1.3}
-.section{background:var(--card);border-radius:var(--radius);padding:12px 14px;margin-top:12px}
-.section h3{margin:0 0 8px;font-size:15px}
-.section p{margin:6px 0;line-height:1.65;font-size:14.5px;white-space:pre-wrap}
+.section{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:16px;margin-top:12px}
+.section h3{margin:0;font-size:14px;font-weight:700;color:var(--dim)}
+.section p{margin:8px 0 0;line-height:28px;font-size:16px;white-space:pre-wrap}
 .langtoggle{display:flex;gap:6px;margin-top:10px}
 .langtoggle button{border:1px solid var(--border);background:var(--card);color:var(--muted);
   border-radius:999px;padding:6px 16px;font-weight:700;cursor:pointer}
 .langtoggle button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--muted);font-weight:700}.kv dd{margin:0}
-.banner{background:var(--card);border-radius:var(--radius);padding:14px;margin-top:12px;
-  box-shadow:0 1px 4px rgba(27,33,69,.08)}
+.banner{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:16px;margin-top:12px}
 .banner img.bimg{width:100%;border-radius:12px;display:block;margin-bottom:10px}
-.banner h3{margin:0 0 4px;font-size:16.5px}
+.banner h3{margin:0;font-size:20px;font-weight:900;line-height:28px}
 .recstars{color:#b45309;font-weight:800}
 .pickup{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--border);cursor:pointer}
 .pickup img,.pickup .ph{width:48px;height:48px;border-radius:10px;object-fit:cover;background:var(--chip);flex:none}
@@ -131,7 +132,7 @@ main{padding:4px 12px 28px}
 @media (prefers-color-scheme: dark){.evolabel{background:#453309;color:#fcd34d}}
 .checkrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border);font-size:14.5px}
 .checkrow input{width:20px;height:20px;accent-color:#7c2d5e}
-.towercard{background:var(--card);border-radius:var(--radius);padding:14px;margin-top:12px}
+.towercard{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:8px 12px;margin-top:12px}
 .towercard h3{margin:0;font-size:16.5px}
 .towercard .toggle{float:right}
 .floorgrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -144,6 +145,49 @@ ul.tight{margin:6px 0;padding-left:20px;line-height:1.65;font-size:14.5px}
 a{color:var(--accent)}
 .skeleton{padding:12px}
 .sk{height:120px;border-radius:16px;background:var(--card);opacity:.6;margin-bottom:10px}
+
+.cardtop{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.lbl{font-size:11px;font-weight:600;color:var(--dim)}
+.rowbetween{display:flex;justify-content:space-between;align-items:baseline;gap:4px;margin-top:8px}
+.atkval{font-size:15px;font-weight:900}
+.eltext{font-size:13px;font-weight:900}
+.headcard{border-radius:24px;padding:16px;color:#fff;margin-top:12px}
+.headcard h2{margin:0;font-size:24px;font-weight:900;line-height:32px}
+.gachahead{background:linear-gradient(135deg,#7c2d12,#b45309 60%,#d97706)}
+.evahead{background:linear-gradient(135deg,#3b1140,#7c2d5e 60%,#b33a3a)}
+.towerhead{background:linear-gradient(135deg,#07332a,#0e6e5c 60%,#12805f)}
+.rankrow{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:none;border-top:1px solid var(--border);padding:12px 16px;cursor:pointer;color:var(--text)}
+.redstars{color:#d92d20;font-size:18px;letter-spacing:-1px;white-space:nowrap}
+.verdict{border-radius:16px;padding:12px;color:#fff;margin-top:8px}
+.picklabel{display:inline-flex;border-radius:16px;padding:4px 10px;font-size:12px;font-weight:900;line-height:20px;color:#fff;margin-bottom:6px}
+.seg{display:flex;gap:8px;margin-top:12px}
+.seg button{flex:1;border:1px solid var(--border);border-radius:16px;padding:8px 4px;min-height:36px;font-size:16px;font-weight:700;background:var(--card);color:var(--text);cursor:pointer}
+.seg button.on{background:#0e6e5c;color:#fff}
+.seg button.on.hell{background:#b33a3a}
+.towerrow{display:flex;width:100%;align-items:center;gap:8px;background:none;border:none;text-align:left;padding:4px 0;cursor:pointer;color:var(--text)}
+.bossthumb{position:relative;flex:none}
+.bossthumb img,.bossthumb .ph{width:44px;height:44px;border-radius:12px;object-fit:cover;background:var(--chip)}
+.bossthumb .elbadge{position:absolute;bottom:-4px;right:-4px}
+.floors{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
+.floors label{display:flex;justify-content:center;gap:4px;border:1px solid var(--border);border-radius:12px;padding:8px 2px;font-size:14px;font-weight:700;background:var(--chip);cursor:pointer}
+.floors label.done{background:#0e6e5c;color:#fff}
+.floors input{accent-color:#0e6e5c}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.formbtn{border:1px solid var(--border);border-radius:16px;padding:10px;text-align:left;background:var(--card);color:var(--text);cursor:pointer}
+.formbtn.on{border:2px solid var(--accent);background:var(--chip)}
+.hero{border-radius:24px;overflow:hidden;border:1px solid var(--border);background:var(--card)}
+.herohead{position:relative;padding:16px;color:#fff;display:flex;gap:12px;align-items:flex-start}
+.herohead h2{margin:0;font-size:22px;font-weight:900;line-height:28px;color:#fff}
+.herohead img{height:160px;max-width:38%;width:auto;border-radius:16px;background:rgba(255,255,255,.25);object-fit:contain}
+.topbar{position:sticky;top:0;z-index:10;display:flex;gap:8px;background:var(--bg);padding:12px 0}
+.backbtn{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:4px 16px;min-height:36px;font-weight:600;cursor:pointer}
+.langseg{margin-left:auto;display:flex;overflow:hidden;border:1px solid var(--border);border-radius:999px}
+.langseg button{border:none;background:var(--card);color:var(--text);padding:4px 16px;min-height:36px;font-weight:600;cursor:pointer}
+.langseg button.on{background:var(--accent);color:var(--onaccent)}
+.frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.frow .flabel{font-size:14px;font-weight:600;color:var(--dim)}
+.fchip{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:4px 8px;min-height:36px;font-size:14px;cursor:pointer}
+.fchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 </style>
 </head>
 <body>
@@ -162,22 +206,16 @@ a{color:var(--accent)}
     </div>
     <div class="chips" id="elementChips"></div>
     <div class="filterpanel" id="filterPanel">
-      <label>最低評價</label>
-      <select id="fRating">
-        <option value="0">不限</option><option value="7">7.0 以上</option>
-        <option value="8">8.0 以上</option><option value="9">9.0 以上</option>
-        <option value="10">10.0</option>
-      </select>
-      <label>排序</label>
-      <select id="fSort">
-        <option value="newest">最新（編號大到小）</option>
-        <option value="rating">評價高到低</option>
-        <option value="dexAsc">編號小到大</option>
-      </select>
-      <label>類型</label><select id="fType"><option value="">不限</option></select>
-      <label>技能效果</label><select id="fEffect"><option value="">不限</option></select>
-      <label>推薦ソウル</label><select id="fSoul"><option value="">不限</option></select>
-      <button class="pill" id="clearFilter" style="margin-top:12px">清除篩選</button>
+      <div class="frow" id="fRatingRow"><span class="flabel">評價</span></div>
+      <div class="frow" id="fTypeRow"><span class="flabel">類型</span></div>
+      <div class="frow" id="fEffectRow"><span class="flabel">效果</span></div>
+      <div class="frow" id="fSoulRow"><span class="flabel">推薦ソウル</span></div>
+      <div class="frow"><span class="flabel">排序</span>
+        <select id="fSort" style="border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);padding:4px 8px;font-size:14px;min-height:36px">
+          <option value="newest">最新</option><option value="rating">評價高→低</option>
+          <option value="dexAsc">編號小→大</option><option value="dexDesc">編號大→小</option>
+        </select>
+        <button class="pill" id="clearFilter">清除全部篩選與排序</button></div>
     </div>
   </div>
 </header>
@@ -198,6 +236,7 @@ var favorites = new Set(JSON.parse(localStorage.getItem('pokodan-favorites') || 
 var evaClaims = JSON.parse(localStorage.getItem('pokodan-eva-claims') ||
   '{"free-banner-1":true,"free-banner-2":true,"daily-2026-12-15":true,"daily-2026-12-16":true,"daily-2026-12-17":true}');
 var towerProgress = JSON.parse(localStorage.getItem('pokodan-tower-progress') || '{}');
+var towerSeg='tower', towerOpen=null, towerQuery='';
 var detailLang = 'zh', detailDex = null, updateMsg = '', fetchIdx = 0, manualUpdate = false;
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
@@ -237,16 +276,16 @@ function renderChars(){
   var list = L.filterCharacters(DATA.characters, {
     query:state.q, element:state.element, favoritesOnly:state.favoritesOnly,
     favorites:favorites, minRating:state.minRating, typeZh:state.typeZh,
-    effect:state.effect, soulJa:state.soulJa, sort:state.sort });
-  var html = '<div class="countline">共 '+list.length.toLocaleString()+' 位'+activeFilterSummary()+'</div>';
+    effect:state.effect, soulJa:state.soulJa, sort:state.sort==='dexDesc'?'newest':state.sort });
+  var html = '<div class="countline">符合 '+list.length.toLocaleString()+' 位，已顯示 '+Math.min(shown,list.length).toLocaleString()+' 位'+activeFilterSummary()+'</div>';
   if(!list.length){
-    html += '<div class="empty">找不到符合的角色<br>換個關鍵字或清除篩選試試</div>';
+    html += '<div class="empty">'+(state.favoritesOnly?'還沒有收藏的角色，在角色卡或詳情頁按 ♥ 加入。':'找不到符合條件的角色，換個關鍵字或清除篩選試試。')+'</div>';
   } else {
     html += '<div class="grid">'+list.slice(0,shown).map(cardHtml).join('')+'</div>';
     if(list.length>shown) html += '<button class="loadmore" id="loadMore">載入更多角色（還有 '+
       (list.length-shown).toLocaleString()+' 位）</button>';
   }
-  html += '<div class="footer">資料來源：GameWith ポコロンダンジョンズ攻略<br>評價為 GameWith 推薦度（滿分 10）</div>';
+  html += '<div class="footer">圖鑑編號（No.）、角色圖片、技能資料與評價點（滿分 10）來源：GameWith ポコダン攻略，編號於抓取角色頁時核對。推薦ソウル優先採用 GameWith 角色頁標示，抓不到時依 GameWith ソウル解説的規則由技能推導並標示「依技能推導」。中文譯名與技能翻譯由 AI 產生，數字經程式核對，詳情頁可切換日文原文對照。</div>';
   document.getElementById('main').innerHTML = html;
   var lm = document.getElementById('loadMore');
   if(lm) lm.onclick = function(){ shown += 30; renderChars(); };
@@ -284,7 +323,7 @@ function openDetail(dex){
     return '<span>'+esc(s.zh)+'（<span class="ja">'+esc(s.ja)+'</span>）</span>';}).join('');
   var chain = '';
   if(c.chainTiers && c.chainTiers.length){
-    chain = '<div class="section"><h3>連鎖技能（CS）'+
+    chain = '<div class="section"><h3>連鎖技能 CS（チェインスキル）'+
       (detailLang==='zh'?esc(c.chainNameZh||c.chainNameJa||''):esc(c.chainNameJa||''))+'</h3>'+
       c.chainTiers.map(function(t){
         var tx = detailLang==='zh' ? (t.textZh||t.textJa) : (t.textJa||t.textZh);
@@ -298,46 +337,65 @@ function openDetail(dex){
   }
   var soulText = detailLang==='zh' ? (c.recSoulTextZh||c.recSoulTextJa) : (c.recSoulTextJa||c.recSoulTextZh);
   var soulHead = detailLang==='zh' ? (c.recSoulHeadlineZh||c.recSoulHeadlineJa) : (c.recSoulHeadlineJa||c.recSoulHeadlineZh);
-  document.getElementById('sheet').innerHTML =
-    '<button class="close" id="sheetClose">✕</button>' +
-    '<div class="dhead">'+imgTag(c.imageSourceUrl||c.iconSourceUrl, c.nameZh||c.nameJa)+
-      '<div><div class="stars">★★★★★★★</div><div class="dexno">No.'+c.dexNo+'</div>'+
-      '<h2>'+esc(c.nameZh||c.nameJa)+'</h2><div class="nameja ja">'+esc(c.nameJa)+'</div>'+
-      '<div class="meta"><span class="rating '+L.ratingClass(c.rating)+'">'+
-        (c.rating==null?'—':Number(c.rating).toFixed(1))+'</span> '+
-        esc(c.mainElement)+(c.subElement?'／'+esc(c.subElement):'')+'・'+
-        esc((c.typesZh||[]).join('・'))+'</div></div></div>' +
-    '<div class="langtoggle"><button data-lang="zh" class="'+(detailLang==='zh'?'on':'')+'">繁體中文</button>'+
-      '<button data-lang="ja" class="'+(detailLang==='ja'?'on':'')+'">日本語</button>'+
-      '<button id="detailFav">'+(fav?'♥ 已收藏':'♡ 收藏')+'</button></div>' +
-    '<div class="section"><h3>基本資料</h3><dl class="kv">'+
-      (c.atk!=null?'<dt>攻擊力</dt><dd>'+c.atk+(c.atkLimit?'（上限 '+c.atkLimit+'）':'')+'</dd>':'')+
-      (c.hp!=null?'<dt>HP</dt><dd>'+c.hp+(c.hpLimit?'（上限 '+c.hpLimit+'）':'')+'</dd>':'')+
-      (c.weapon?'<dt>武器</dt><dd class="ja">'+esc(c.weapon)+'</dd>':'')+
-      (c.soul?'<dt>ソウル</dt><dd class="ja">'+esc(c.soul)+'</dd>':'')+
-      (c.series?'<dt>系列</dt><dd class="ja">'+esc(c.series)+'</dd>':'')+
-      (c.obtain?'<dt>入手方式</dt><dd>'+esc(c.obtain)+'</dd>':'')+
-      (c.effectLabels&&c.effectLabels.length?'<dt>技能效果</dt><dd>'+esc(c.effectLabels.join('、'))+'</dd>':'')+
-    '</dl></div>' +
-    skillSection('隊長技能', c.leaderNameZh, c.leaderNameJa, c.leaderTextZh, c.leaderTextJa) +
-    skillSection('隊長技能＋', null, null, c.leaderPlusTextZh, c.leaderPlusTextJa) +
-    skillSection('主動技能', c.activeNameZh, c.activeNameJa, c.activeTextZh, c.activeTextJa,
-      c.activeCost!=null?'（發動數 '+c.activeCost+'）':'') +
-    skillSection('主動技能＋', null, null, c.activePlusTextZh, c.activePlusTextJa,
-      c.activePlusCost!=null?'（發動數 '+c.activePlusCost+'）':'') +
-    chain +
-    '<div class="section"><h3>推薦ソウル</h3>'+
+  var formsHtml='';
+  if(c.forms && c.forms.length>1){
+    formsHtml='<div class="section"><h3>'+(c.forms.length===2?'兩種極幻進化':'形態對照')+'</h3><div class="formgrid" style="margin-top:8px">'+
+      c.forms.map(function(f){var fc=byDex(f.dexNo);
+        return '<button class="formbtn'+(f.dexNo===dex?' on':'')+'" data-form="'+f.dexNo+'">'+
+        '<div style="display:flex;justify-content:space-between;gap:6px"><strong>極幻進化</strong>'+ratingBadge(f.rating)+'</div>'+
+        '<div style="display:flex;gap:8px;margin-top:6px;align-items:center">'+(fc?imgTag(fc.iconSourceUrl,f.nameZh):'')+
+        '<strong>'+esc(f.nameZh||f.nameJa)+'</strong></div>'+
+        '<div class="meta">No.'+f.dexNo+(fc?'・★'+(fc.rarity||7)+'・'+esc(fc.mainElement):'')+'</div>'+
+        (f.dexNo===dex?'<div style="color:var(--accent);font-size:12px;font-weight:700">目前顯示中</div>':'<div style="font-size:12px">&nbsp;</div>')+'</button>';}).join('')+
+      '</div><p class="meta">點任一形態，下面的評價、能力、推薦ソウル與技能會跟著切換，不用跳出去搜尋。評價來源：GameWith。</p></div>';
+  }
+  document.getElementById('sheet').innerHTML = '<div class="sheetinner">' +
+    '<div class="topbar"><button class="backbtn" id="sheetClose">← 返回</button>'+
+    '<div class="langseg"><button data-lang="zh" class="'+(detailLang==='zh'?'on':'')+'">中文翻譯</button>'+
+      '<button data-lang="ja" class="ja '+(detailLang==='ja'?'on':'')+'">日文原文</button></div></div>' +
+    formsHtml +
+    '<div class="hero"><div class="herohead" style="background:linear-gradient(135deg,'+elColor(c.mainElement)+','+elColor(c.mainElement)+'99)">'+
+      '<div style="flex:1;min-width:0"><div class="stars">★★★★★★★</div>'+
+      '<h2>'+esc(c.nameZh||c.nameJa)+'</h2><div class="ja" style="color:rgba(255,255,255,.85);font-size:14px">'+esc(c.nameJa)+'</div>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center">'+
+      '<span style="background:rgba(0,0,0,.35);color:#fff;border-radius:999px;padding:4px 12px;font-weight:900"><small style="font-size:12px">圖鑑編號</small> No.'+c.dexNo+'</span>'+
+      '<span style="color:rgba(255,255,255,.9);font-weight:600;font-size:14px">GameWith 評價</span>'+ratingBadge(c.rating,true)+'</div></div>'+
+      imgTag(c.imageSourceUrl||c.iconSourceUrl, c.nameZh||c.nameJa)+
+      '<button class="heart'+(fav?' on':'')+'" id="detailFav" style="width:44px;height:44px;font-size:24px;right:12px;top:12px">'+(fav?'♥':'♡')+'</button></div>' +
+    '<dl class="kv" style="grid-template-columns:1fr 1fr;padding:16px">'+
+      '<div><dt>圖鑑編號</dt><dd>No.'+c.dexNo+'</dd></div>'+
+      '<div><dt>屬性</dt><dd>'+esc(c.mainElement)+(c.subElement?' / '+esc(c.subElement):'')+'</dd></div>'+
+      '<div><dt>類型</dt><dd>'+esc((c.typesZh||[]).join('・')||'尚未確認')+'</dd></div>'+
+      '<div><dt>評價來源</dt><dd>GameWith 評價點（滿分 10）</dd></div>'+
+      (c.hp!=null?'<div><dt>HP</dt><dd>'+Number(c.hp).toLocaleString()+(c.hpLimit?'（極限突破 '+Number(c.hpLimit).toLocaleString()+'）':'')+'</dd></div>':'')+
+      (c.atk!=null?'<div><dt>攻擊</dt><dd>'+Number(c.atk).toLocaleString()+(c.atkLimit?'（極限突破 '+Number(c.atkLimit).toLocaleString()+'）':'')+'</dd></div>':'')+
+      (c.obtain?'<div><dt>取得方式</dt><dd>'+esc(c.obtain)+'</dd></div>':'')+
+      (c.weapon?'<div><dt>武器</dt><dd class="ja">'+esc(c.weapon)+'</dd></div>':'')+
+      (c.series?'<div><dt>系列</dt><dd class="ja">'+esc(c.series)+'</dd></div>':'')+
+    '</dl>'+
+    (c.effectLabels&&c.effectLabels.length?'<div style="display:flex;flex-wrap:wrap;gap:4px;padding:0 16px 16px">'+c.effectLabels.map(function(x){return '<span style="background:var(--chip);border-radius:999px;padding:2px 8px;font-size:12px">'+esc(x)+'</span>';}).join('')+'</div>':'')+
+    '</div>' +
+    '<div class="section"><h3>推薦ソウル（おすすめのソウル）</h3>'+
       (souls?'<div class="soulchips">'+souls+'</div>':'<p>尚無推薦</p>')+
       (soulHead?'<p>'+esc(soulHead)+'</p>':'')+(soulText?'<p>'+esc(soulText)+'</p>':'')+
       (c.recSoulSource?'<p class="meta">來源：'+(c.recSoulSource==='gamewith'?'GameWith':'推導')+'</p>':'')+
     '</div>' + forms +
-    (c.articleUrl?'<div class="section"><a href="#" data-ext="'+esc(c.articleUrl)+'">GameWith 角色頁面 ↗</a></div>':'');
+    skillSection('隊長技能（リーダースキル）', c.leaderNameZh, c.leaderNameJa, c.leaderTextZh, c.leaderTextJa) +
+    skillSection('隊長技能＋', null, null, c.leaderPlusTextZh, c.leaderPlusTextJa) +
+    skillSection('主動技能（アクティブスキル）', c.activeNameZh, c.activeNameJa, c.activeTextZh, c.activeTextJa,
+      c.activeCost!=null?'（發動數 '+c.activeCost+'）':'') +
+    skillSection('主動技能＋', null, null, c.activePlusTextZh, c.activePlusTextJa,
+      c.activePlusCost!=null?'（發動數 '+c.activePlusCost+'）':'') +
+    chain +
+
+    (c.articleUrl?'<p class="meta" style="padding-top:8px"><a href="#" data-ext="'+esc(c.articleUrl)+'">GameWith 原始角色頁</a></p>':'')+'</div>';
   document.getElementById('sheetWrap').classList.add('open');
   document.getElementById('sheet').scrollTop = 0;
   document.getElementById('sheetClose').onclick = closeSheet;
   document.querySelectorAll('[data-lang]').forEach(function(b){
     b.onclick = function(){ detailLang = b.dataset.lang; openDetail(detailDex); };
   });
+  document.querySelectorAll('[data-form]').forEach(function(b){b.onclick=function(){openDetail(Number(b.dataset.form));};});
   document.getElementById('detailFav').onclick = function(){
     if(favorites.has(dex)) favorites.delete(dex); else favorites.add(dex);
     saveFavs(); openDetail(dex); render();
@@ -360,43 +418,49 @@ window.onAppBack = function(){
 function openSouls(){
   var souls = DATA.souls || [];
   document.getElementById('sheet').innerHTML =
-    '<button class="close" id="sheetClose">✕</button><h2 style="margin:4px 0 4px">ソウル一覽</h2>'+
+    '<div class="sheetinner"><div class="topbar"><button class="backbtn" id="sheetClose">← 返回</button><strong style="font-size:20px">ソウル一覽</strong></div>'+
     '<p class="meta">GameWith ソウル攻略整理；「推薦角色數」為目前 ★7 中推薦裝備此ソウル的人數。</p>'+
     souls.map(function(s){
       return '<div class="section"><h3>'+esc(s.zh)+' <span class="ja" style="color:var(--muted)">'+
         esc(s.ja)+'</span>'+(s.seasonal?' <span class="evolabel">季節限定</span>':'')+'</h3>'+
         '<p>'+esc(s.effectZh)+'</p><p class="meta">適合：'+esc(s.fitZh)+'</p>'+
-        '<p class="meta">推薦角色數：'+(s.characterCount||0)+'</p></div>';
-    }).join('');
+        '<p class="meta">推薦此ソウル的角色 '+(s.characterCount||0)+' 位</p></div>';
+    }).join('')+'</div>';
   document.getElementById('sheetWrap').classList.add('open');
   document.getElementById('sheet').scrollTop = 0;
   document.getElementById('sheetClose').onclick = closeSheet;
 }
 
 
+function elColor(e){return {'火':'#ff6b4a','水':'#3fa9f5','森':'#4cc96f','雷':'#e8a90c','光':'#d9a514','闇':'#9a63e0','無':'#8a93b8'}[e]||'#8a93b8';}
+function ratingBadge(r,big){
+  if(r==null) return '<span style="font-size:11px;color:var(--dim)">評價 尚未確認</span>';
+  return '<span class="rating '+L.ratingClass(r)+'"'+(big?' style="font-size:20px;padding:4px 12px"':'')+'>'+Number(r).toFixed(1)+'<small>/ 10</small></span>';
+}
 function cardHtml(c){
   var fav = favorites.has(c.dexNo);
   var cls = c.rating>=10 ? 'card gold' : (c.rating>=9 ? 'card orange' : 'card');
-  var souls = (c.recSouls||[]).map(function(s){return '<span>'+esc(s.zh)+'</span>';}).join('');
+  var derived = c.recSoulSource && c.recSoulSource!=='gamewith';
+  var souls = (c.recSouls||[]).map(function(x){return '<span'+(derived?' class="derived"':'')+'>'+esc(x.zh)+'</span>';}).join('');
   var badges = '<span class="el-'+esc(c.mainElement)+'">'+esc(c.mainElement)+'</span>' +
     (c.subElement && c.subElement!==c.mainElement
       ? '<span class="el-'+esc(c.subElement)+'">'+esc(c.subElement)+'</span>' : '');
   return '<article class="'+cls+'" data-dex="'+c.dexNo+'">' +
     '<div class="band '+esc(c.mainElement)+'">' + imgTag(c.iconSourceUrl, c.nameZh||c.nameJa) +
       '<div class="elbadge">'+badges+'</div>' +
-      '<button class="heart'+(fav?' on':'')+'" data-fav="'+c.dexNo+'" aria-label="收藏">♥</button></div>' +
+      '<button class="heart'+(fav?' on':'')+'" data-fav="'+c.dexNo+'" aria-label="收藏">'+(fav?'♥':'♡')+'</button></div>' +
     '<div class="cardbody">' +
-      '<div class="stars">★★★★★★★</div>' +
-      '<div class="dexno">No.'+c.dexNo+'</div>' +
+      '<div class="cardtop"><span class="stars">'+'★'.repeat(c.rarity||7)+'</span><span class="dexno">No.'+c.dexNo+'</span></div>' +
       '<div class="namezh">'+esc(c.nameZh||c.nameJa)+'</div>' +
       '<div class="nameja ja">'+esc(c.nameJa)+'</div>' +
-      '<div class="meta">'+esc((c.typesZh||[]).join('・'))+'</div>' +
-      '<div class="meta"><span class="rating '+L.ratingClass(c.rating)+'">'+
-        (c.rating==null?'—':Number(c.rating).toFixed(1))+'</span> '+
-        esc(c.mainElement)+(c.subElement?'／'+esc(c.subElement):'')+
-        (c.atk!=null?'・攻擊 '+c.atk:'')+'</div>' +
-      '<div class="meta">'+(c.hasDetail?'技能已翻譯':'技能尚未翻譯')+'</div>' +
-      (souls?'<div class="soulchips">'+souls+'</div>':'') +
+      '<div class="nameja" style="min-height:0">'+esc((c.typesZh||[]).join('・'))+(c.series?'・'+esc(c.series):'')+'</div>' +
+      '<div class="rowbetween"><span><span class="lbl">評價</span> '+ratingBadge(c.rating)+'</span>'+
+      '<span><span class="lbl">屬性</span> <span class="eltext" style="color:'+elColor(c.mainElement)+'">'+esc(c.mainElement)+(c.subElement?' / '+esc(c.subElement):'')+'</span></span></div>' +
+      '<div class="rowbetween" style="margin-top:6px"><span><span class="lbl">攻擊力</span> '+(c.atk!=null?'<span class="atkval">'+Number(c.atk).toLocaleString()+'</span>':'<span class="lbl">尚未確認</span>')+'</span>'+
+      '<span class="lbl">'+(c.hasDetail?'技能已翻譯':'點開翻譯技能')+'</span></div>' +
+      '<div style="margin-top:auto;padding-top:10px"><div class="rowbetween" style="margin-top:0"><span class="lbl">推薦ソウル</span>'+
+      (souls?'<span class="lbl">'+(derived?'依技能推導':'GameWith 標示')+'</span>':'')+'</div>'+
+      (souls?'<div class="soulchips">'+souls+'</div>':'<div class="lbl" style="margin-top:4px">尚未確認</div>')+'</div>' +
     '</div></article>';
 }
 
@@ -419,44 +483,71 @@ function pickupHtml(p){
     '</div>';
 }
 
+function verdictOf(b, ended){
+  if(ended) return ['已結束','#5d6690'];
+  if(b.stars==null) return ['常時開催・不用急','#5d6690'];
+  if(b.stars>=5) return ['優先抽','#b45309'];
+  if(b.stars>=4.5) return ['值得抽・次優先','#0e9594'];
+  if(b.stars>=4) return ['有愛再抽','#5d6690'];
+  return ['先觀望','#5d6690'];
+}
+function starStr(x){var f=Math.floor(x);return '★'.repeat(f)+(x-f>=0.5?'・':'');}
 function bannerHtml(b, ended){
-  var days = '';
-  if(b.endsAt){
-    var ms = b.endsAt - Date.now();
-    days = ms > 0 ? '・剩約 '+Math.ceil(ms/86400000)+' 天' : '・已結束';
-  }
-  return '<section class="banner"'+(ended?' style="opacity:.65"':'')+'>'+
-    (b.bannerSourceUrl?imgTag(b.bannerSourceUrl, b.nameZh, 'bimg'):'')+
-    '<h3>'+esc(b.nameZh)+(ended?'（已結束）':'')+'</h3>'+
-    '<div class="nameja ja">'+esc(b.nameJa)+'</div>'+
-    '<div class="meta">'+(b.stars!=null?'<span class="recstars">推薦 '+'★'.repeat(Math.round(b.stars))+
-      ' '+b.stars+'</span>・':'')+'<span class="ja">'+esc(b.periodJa||'')+'</span>'+days+
-      (b.rate5!=null?'・★5 機率 '+b.rate5+'%':'')+'</div>'+
-    (b.featuresZh&&b.featuresZh.length?'<ul class="tight">'+b.featuresZh.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>':'')+
-    (b.pickups&&b.pickups.length?b.pickups.map(pickupHtml).join(''):'')+
+  var v=verdictOf(b,ended);
+  var remain='';
+  if(b.endsAt){var ms=b.endsAt-Date.now();
+    remain=ms>0?'剩 '+Math.floor(ms/86400000)+' 天 '+Math.floor(ms%86400000/3600000)+' 小時 '+Math.floor(ms%3600000/60000)+' 分':'已結束';}
+  var pickups=(b.pickups||[]).slice().sort(function(x,y){
+    var rx=(x.maxForm&&x.maxForm.rating)||(x.character&&x.character.rating)||0;
+    var ry=(y.maxForm&&y.maxForm.rating)||(y.character&&y.character.rating)||0;return ry-rx;});
+  var shownP=pickups.slice(0,8);
+  return '<section class="banner" id="banner-'+esc(b.nameJa)+'" style="scroll-margin-top:128px'+(ended?';opacity:.85':'')+'">'+
+    (b.bannerSourceUrl?imgTag(b.bannerSourceUrl,b.nameZh,'bimg'):'')+
+    '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><h3>'+esc(b.nameZh)+'</h3>'+
+    '<div class="nameja ja" style="min-height:0">'+esc(b.nameJa)+'</div></div>'+
+    (b.stars!=null?'<div style="text-align:right"><div class="redstars" style="font-size:20px">'+starStr(b.stars)+'</div>'+
+      '<div class="lbl">GameWith 推薦度 '+b.stars+'</div></div>':'<span class="lbl">GameWith 未給星級</span>')+'</div>'+
+    '<div style="margin-top:6px">期間：<span class="ja" style="font-weight:600">'+esc(b.periodJa||'')+'</span> '+
+      (remain?'<strong>'+remain+'</strong>':'<span class="meta">常時開催</span>')+'</div>'+
+    '<div class="verdict" style="background:'+v[1]+'"><strong style="font-size:18px">要不要抽：'+v[0]+'</strong>'+
+      '<ul class="tight" style="margin:4px 0 0">'+(b.stars!=null?'<li>GameWith 推薦度 '+starStr(b.stars)+'（'+b.stars+' 星）</li>':'<li>GameWith 未給推薦星級（常時開催池）</li>')+'</ul></div>'+
+    (b.featuresZh&&b.featuresZh.length?'<h4 style="margin:12px 0 4px">卡池特點</h4><ul class="tight">'+b.featuresZh.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>':'')+
+    (pickups.length?'<h4 style="margin:12px 0 2px">Pickup 角色</h4><div class="meta">'+pickups.length+' 位，依進化後 ★7 的 GameWith 評價排序；點開看技能與推薦ソウル</div>'+
+      '<div class="grid" style="margin-top:8px">'+shownP.map(function(pk){
+        var d=L.gachaTargetDex(pk), t=d?byDex(d):null;
+        var label='<span class="picklabel" style="background:'+(pk.baseRarity===7?'#0e9594':'#7c4dff')+'">'+esc(L.gachaLabel(pk))+'</span>';
+        return '<div>'+label+(t?cardHtml(t):'<div class="banner" style="margin:0"><strong class="ja">'+esc(pk.nameJa)+'</strong></div>')+'</div>';
+      }).join('')+'</div>'+
+      (pickups.length>8?'<div class="meta" style="margin-top:8px">顯示前 8 位（共 '+pickups.length+' 位）</div>':''):'')+
     '</section>';
 }
-
 function renderGacha(){
-  var banners = (DATA.gacha && DATA.gacha.banners) || [];
-  var split = L.splitBanners(banners);
-  var html = '';
-  if(!split.active.length){
-    html += '<div class="empty">目前沒有進行中的扭蛋<br>下一期更新後會自動顯示在這裡</div>';
-  } else {
-    html += '<div class="countline">進行中的扭蛋 '+split.active.length+' 個・★ 為推薦度（滿分 5）</div>' +
-      split.active.map(function(b){ return bannerHtml(b, false); }).join('');
+  var banners=(DATA.gacha&&DATA.gacha.banners)||[];
+  var split=L.splitBanners(banners);
+  var ranked=split.active.filter(function(b){return b.stars!=null;})
+    .sort(function(a,b){return b.stars-a.stars||((a.endsAt||9e15)-(b.endsAt||9e15));});
+  var top=ranked[0];
+  var html='<div class="headcard gachahead"><h2>當期扭蛋推薦</h2>'+
+    '<p style="line-height:28px;margin:8px 0 0">'+(top?'結論：先抽「'+esc(top.nameZh)+'」（GameWith 推薦度 '+starStr(top.stars)+'）。五星池優先、四星半次優先；同星級先抽快結束的，虹結晶集中一池不要分散。':'目前沒有 GameWith 給星級的當期卡池資料。')+'</p>'+
+    '<p style="color:rgba(255,255,255,.85);font-size:14px;margin:4px 0 0">推薦星級、期間與 Pickup 來自 GameWith；要不要抽依星級、Pickup 評價與剩餘時間整理，不保證抽卡結果，出現率以遊戲內卡池畫面為準。</p></div>';
+  if(ranked.length){
+    html+='<section class="banner" style="padding:0;overflow:hidden"><h3 style="padding:12px 16px;border-bottom:1px solid var(--border);font-size:18px">期間限定扭蛋推薦度（GameWith）</h3>'+
+      ranked.map(function(b){var v=verdictOf(b,false);
+        return '<button class="rankrow" data-jump="'+esc(b.nameJa)+'"><span><strong>'+esc(b.nameZh)+'</strong>'+
+        '<div class="nameja ja" style="min-height:0">'+esc(b.nameJa)+'</div>'+
+        '<span class="picklabel" style="background:'+v[1]+';margin-top:6px">'+v[0]+'</span></span>'+
+        '<span class="redstars">'+starStr(b.stars)+'</span></button>';}).join('')+'</section>';
   }
-  if(split.ended.length){
-    html += '<div class="countline" style="margin-top:18px">已結束的扭蛋（角色仍可在 ★7 查詢）</div>' +
-      split.ended.map(function(b){ return bannerHtml(b, true); }).join('');
-  }
-  html += '<div class="footer">扭蛋內容每天凌晨更新・抽取建議依 GameWith 評價與推薦度整理，僅供參考</div>';
-  document.getElementById('main').innerHTML = html;
-  document.querySelectorAll('[data-pickup]').forEach(function(el){
-    el.onclick = function(){ var d = Number(el.dataset.pickup); if(d) openDetail(d); };
-  });
-  bindExternal();
+  if(!split.active.length) html+='<div class="empty">目前沒有進行中的扭蛋<br>下一期更新後會自動顯示在這裡</div>';
+  else html+=split.active.map(function(b){return bannerHtml(b,false);}).join('');
+  if(split.ended.length) html+='<h3 style="font-size:18px;font-weight:900;margin:20px 0 0">已結束扭蛋</h3>'+
+    '<div class="meta">'+split.ended.length+' 池已結束，保留紀錄供查閱；Pickup 角色仍可在 ★7 列表查詢。</div>'+
+    split.ended.map(function(b){return bannerHtml(b,true);}).join('');
+  html+='<div class="footer">來源：GameWith 開催中のガチャ情報。本 App 不登入遊戲、不代抽、不付款。</div>';
+  document.getElementById('main').innerHTML=html;
+  document.querySelectorAll('[data-jump]').forEach(function(el){el.onclick=function(){
+    var t=document.getElementById('banner-'+el.dataset.jump); if(t)t.scrollIntoView({behavior:'smooth'});};});
+  bindCards(); bindExternal();
 }
 
 var EVA_CLAIMS = [
@@ -495,6 +586,8 @@ function renderCollab(collab){
       }).join('')+'</section>';
   }
   document.getElementById('main').innerHTML =
+    '<div class="headcard evahead"><h2>'+esc(collab.tabLabel)+'</h2>'+
+    '<p style="color:rgba(255,255,255,.85);font-size:14px;margin:4px 0 0">只收錄 ★7 聯動角色；評價來自 GameWith（滿分 10）。</p></div>'+
     collab.banners.map(function(b){ return bannerHtml(b, false); }).join('') +
     claimsHtml +
     '<div class="countline">'+esc(collab.tabLabel)+' ★7 共 '+chars.length+' 位（依評價排序）</div>'+
@@ -513,67 +606,89 @@ function renderCollab(collab){
 }
 
 function renderTower(){
-  var t = DATA.towers || {};
-  var towers = t.towers || [], hell = t.hellGuides || {}, images = t.images || [];
-  if(!towers.length){
-    document.getElementById('main').innerHTML = '<div class="empty">目前沒有塔攻略資料</div>'; return;
+  var t=DATA.towers||{}, towers=t.towers||[], hell=t.hellGuides||{}, images=t.images||[];
+  if(!towers.length){document.getElementById('main').innerHTML='<div class="empty">目前沒有塔攻略資料</div>';return;}
+  function bossImg(tw,hellMode){
+    var im=images.find(function(x){return x.towerKey===tw.key&&x.kind==='boss-icon'&&x.sourceUrl;});
+    return '<span class="bossthumb">'+(im?imgTag(im.sourceUrl,tw.bossJa):'<span class="ph">尚無圖</span>')+
+      '<span class="elbadge"><span class="el-'+esc(tw.element||'無')+'">'+esc(tw.element||'無')+'</span></span></span>';
   }
-  document.getElementById('main').innerHTML =
-    '<div class="countline">常駐塔 '+towers.length+' 座・HELL 攻略 '+Object.keys(hell).length+' 座</div>' +
-    towers.map(function(tw){
-      var h = hell[tw.key];
-      var imgs = images.filter(function(im){ return im.towerKey===tw.key && im.sourceUrl; });
-      var prog = towerProgress[tw.key] || {};
-      var floors = '';
-      for(var f=1; f<=30; f++){
-        floors += '<label><input type="checkbox" data-floor="'+tw.key+':'+f+'"'+
-          (prog[f]?' checked':'')+'>'+f+'階</label>';
-      }
-      var hellFloors = '';
-      if(h){ for(var hf=1; hf<=5; hf++){
-        hellFloors += '<label><input type="checkbox" data-floor="'+tw.key+':hell'+hf+'"'+
-          (prog['hell'+hf]?' checked':'')+'>異層'+hf+'</label>';
-      }}
-      return '<section class="towercard"><h3>'+esc(tw.nameZh)+
-        ' <span class="ja" style="color:var(--muted);font-size:13px">'+esc(tw.nameJa)+'</span></h3>'+
-        '<div class="meta">'+esc(tw.status||'')+'・Boss <span class="ja">'+esc(tw.bossJa||'')+'</span>・'+
-          esc(tw.elementNote||'')+'</div>'+
-        '<p style="line-height:1.65">'+esc(tw.feature||'')+'</p>'+
-        '<h4>關鍵樓層</h4><ul class="tight">'+(tw.keyFloors||[]).map(function(k){
-          return '<li>'+esc(k)+'</li>';}).join('')+'</ul>'+
-        '<h4>限定獎勵</h4><ul class="tight">'+(tw.rewards||[]).map(function(r){
-          return '<li>'+r.floor+'階 <span class="ja">'+esc(r.nameJa)+'</span>：'+esc(r.note)+'</li>';}).join('')+'</ul>'+
-        '<h4>攻略要點</h4><ul class="tight">'+(tw.tips||[]).map(function(x){
-          return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'+
-        (tw.equipSoul?'<p style="line-height:1.65">'+esc(tw.equipSoul)+'</p>':'')+
-        (tw.first15?'<p class="meta">15階初回獎勵：'+esc(tw.first15)+'</p>':'')+
-        (imgs.length?'<div class="towerimgs">'+imgs.slice(0,12).map(function(im){
-          return imgTag(im.sourceUrl, im.captionZh||tw.nameZh);}).join('')+'</div>':'')+
-        (h?'<h4>HELL 攻略（<span class="ja">'+esc(h.bossJa)+'</span>）</h4>'+
-          '<p class="meta">'+esc(h.period||'')+'・武器 <span class="ja">'+esc(h.weaponJa)+'</span>'+
-          '・兜 <span class="ja">'+esc(h.helmJa)+'</span>・鎧 <span class="ja">'+esc(h.armorJa)+'</span></p>'+
-          '<p style="line-height:1.65">'+esc(h.rewardNote||'')+'</p>'+
+  function doneCount(tw){var pr=towerProgress[tw.key]||{},n=0;for(var f=1;f<=30;f++)if(pr[f])n++;return n;}
+  function hellDone(tw){var pr=towerProgress[tw.key]||{},n=0;for(var f=1;f<=5;f++)if(pr['hell'+f])n++;return n;}
+  var list=towers.filter(function(tw){
+    if(towerSeg==='hell') return !!hell[tw.key];
+    if(towerSeg==='search'&&towerQuery){
+      var q=towerQuery.toLowerCase();
+      return (tw.nameZh+tw.nameJa+(tw.bossJa||'')).toLowerCase().indexOf(q)>=0;}
+    return true;});
+  var html='<div class="headcard towerhead"><h2>常駐塔攻略（常設タワポコ）</h2>'+
+    '<p style="line-height:28px;margin:4px 0 0">タワーオブポコロン共 13 座：フィンブル編〜アルフヘイム編 8 座為常設，コキュートス編之後 5 座為復刻開催（以遊戲內開催期間為準）。每座 1–30 階，20／25／30 階有限定裝備；フィンブル〜ムスペルヘイム另有 HELL。</p>'+
+    '<p style="color:rgba(255,255,255,.9);font-size:14px;margin:8px 0 0">攻略圖已備妥 '+images.length+' 張</p></div>'+
+    '<div class="seg">'+[['tower','常駐塔 '+towers.length+' 座'],['hell','HELL '+Object.keys(hell).length+' 座'],['search','搜尋']].map(function(x){
+      return '<button data-seg="'+x[0]+'" class="'+(towerSeg===x[0]?'on'+(x[0]==='hell'?' hell':''):'')+'">'+x[1]+'</button>';}).join('')+'</div>'+
+    (towerSeg==='search'?'<input id="towerQ" type="search" placeholder="搜尋塔：日文原名 / 中文名 / Boss名 / HELL" value="'+esc(towerQuery)+'" style="width:100%;margin-top:12px;border:1px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);padding:8px 16px;font-size:16px;min-height:36px">':'');
+  html+=list.map(function(tw){
+    var h=hell[tw.key], open=towerOpen===tw.key, prog=towerProgress[tw.key]||{};
+    var row='<section class="towercard"><button class="towerrow" data-tower="'+tw.key+'">'+bossImg(tw)+
+      '<span style="flex:1;min-width:0"><strong style="font-size:16px">'+esc(tw.nameZh)+'</strong> '+
+      '<span class="ja" style="color:var(--dim);font-size:14px;font-weight:700">'+esc(tw.nameJa)+'</span>'+
+      '<span class="ja" style="display:block;font-size:12px;color:var(--dim);font-weight:600">Boss：'+esc(tw.bossJa||'')+'</span></span>'+
+      (towerSeg!=='hell'&&h?'<span style="background:#b33a3a;color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700">HELL</span>':'')+
+      '<span class="meta">'+(towerSeg==='hell'?'異層 '+hellDone(tw)+'/5':doneCount(tw)+'/30')+'</span>'+
+      '<strong style="color:var(--dim)">'+(open?'▾':'▸')+'</strong></button>';
+    if(open){
+      var imgs=images.filter(function(im){return im.towerKey===tw.key&&im.sourceUrl;});
+      if(towerSeg==='hell'&&h){
+        row+='<div style="border:1px solid #b33a3a;border-radius:16px;padding:12px;margin-top:12px">'+
+          '<h4 style="margin:0;color:#b33a3a">HELL 攻略（異層1–5階）</h4>'+
+          '<div class="meta">'+esc(tw.nameJa)+'30階通關後解放・'+esc(h.period||'')+'・已通關異層 '+hellDone(tw)+'/5</div>'+
+          '<p>Boss：<strong class="ja">'+esc(h.bossJa)+'</strong>・武器：<span class="ja">'+esc(h.weaponJa)+'</span>・兜：<span class="ja">'+esc(h.helmJa)+'</span>・鎧：<span class="ja">'+esc(h.armorJa)+'</span></p>'+
+          (h.rewardNote?'<p>'+esc(h.rewardNote)+'</p>':'')+
           (h.floors||[]).map(function(fl){
-            return '<p style="line-height:1.65"><strong>異層'+fl.floor+'</strong>'+
-              (fl.bossJa?' <span class="ja">'+esc(fl.bossJa)+'</span>':'')+
-              (fl.leadersJa?'<br><span class="meta">推薦隊長：<span class="ja">'+esc(fl.leadersJa)+'</span></span>':'')+
-              '<br>'+(fl.tips||[]).map(esc).join('<br>')+
-              (fl.rewardJa?'<br><span class="meta">獎勵：<span class="ja">'+esc(fl.rewardJa)+'</span></span>':'')+
-              (fl.url?' <a href="#" data-ext="'+esc(fl.url)+'">GameWith ↗</a>':'')+'</p>';
-          }).join(''):'')+
-        '<h4>通關紀錄</h4><div class="floorgrid">'+floors+hellFloors+'</div>'+
-        (tw.url?'<p><a href="#" data-ext="'+esc(tw.url)+'">GameWith 塔攻略 ↗</a>'+
-          (tw.hellUrl?'・<a href="#" data-ext="'+esc(tw.hellUrl)+'">HELL 總覽 ↗</a>':'')+'</p>':'')+
-        '</section>';
-    }).join('');
-  document.querySelectorAll('[data-floor]').forEach(function(cb){
-    cb.onchange = function(){
-      var parts = cb.dataset.floor.split(':');
-      towerProgress[parts[0]] = towerProgress[parts[0]] || {};
-      towerProgress[parts[0]][parts[1]] = cb.checked;
-      localStorage.setItem('pokodan-tower-progress', JSON.stringify(towerProgress));
-    };
-  });
+            return '<details style="background:var(--chip);border-radius:12px;padding:12px;margin-top:8px">'+
+              '<summary style="cursor:pointer;font-weight:700">異層'+fl.floor+'階'+(prog['hell'+fl.floor]?'（已通關）':'')+
+              (fl.rewardJa?' <span class="ja meta">'+esc(fl.rewardJa)+'</span>':'')+'</summary>'+
+              (fl.bossJa?'<p>Boss／關鍵敵人：<span class="ja">'+esc(fl.bossJa)+'</span></p>':'')+
+              (fl.leadersJa?'<p class="meta">GameWith 適正隊長／關鍵角色：<span class="ja">'+esc(fl.leadersJa)+'</span></p>':'')+
+              '<ul class="tight">'+(fl.tips||[]).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'+
+              '<label style="display:inline-flex;gap:6px;align-items:center;border:1px solid var(--border);background:var(--card);border-radius:999px;padding:4px 12px;font-weight:700;margin-top:8px">'+
+              '<input type="checkbox" data-floor="'+tw.key+':hell'+fl.floor+'"'+(prog['hell'+fl.floor]?' checked':'')+' style="width:20px;height:20px;accent-color:#b33a3a">異層'+fl.floor+'階已通關</label>'+
+              (fl.url?' <a href="#" data-ext="'+esc(fl.url)+'">GameWith 異層'+fl.floor+'階攻略頁</a>':'')+'</details>';}).join('')+'</div>';
+      } else {
+        var floors='';for(var f=1;f<=30;f++)floors+='<label class="'+(prog[f]?'done':'')+'"><input type="checkbox" data-floor="'+tw.key+':'+f+'"'+(prog[f]?' checked':'')+'>'+f+'階</label>';
+        row+='<div style="margin-top:12px"><span style="background:#0e6e5c;color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700">'+esc(tw.status||'')+'</span> '+
+          '<span class="meta">已通關 '+doneCount(tw)+'/30'+(h?'・HELL 異層 '+hellDone(tw)+'/5':'')+'</span>'+
+          '<div style="height:8px;border-radius:999px;background:var(--chip);margin-top:8px"><div style="height:8px;border-radius:999px;background:#0e6e5c;width:'+(doneCount(tw)/30*100)+'%"></div></div>'+
+          '<p style="line-height:28px">'+esc(tw.feature||'')+'</p>'+
+          (imgs.length?'<h4>攻略圖（GameWith 圖文）</h4><div class="meta">點圖放大看原圖</div><div class="towerimgs">'+imgs.slice(0,12).map(function(im){return imgTag(im.sourceUrl,im.captionZh||tw.nameZh);}).join('')+'</div>':'')+
+          '<h4>限定裝備獎勵（20／25／30階）</h4><ul class="tight">'+(tw.rewards||[]).map(function(r){return '<li>'+r.floor+'階 <span class="ja"><strong>'+esc(r.nameJa)+'</strong></span> — '+esc(r.note)+'</li>';}).join('')+
+          (tw.first15?'<li>15階初回獎勵 '+esc(tw.first15)+'</li>':'')+'</ul>'+
+          '<h4>關鍵樓層限制與攻略重點</h4><ul class="tight">'+(tw.keyFloors||[]).concat(tw.tips||[]).map(function(k){return '<li>'+esc(k)+'</li>';}).join('')+'</ul>'+
+          (tw.equipSoul?'<p style="line-height:28px">'+esc(tw.equipSoul)+'</p>':'')+
+          (h?'<button class="pill" data-gohell="'+tw.key+'" style="width:100%;background:#b33a3a;color:#fff;border:none;padding:8px 16px;font-weight:700">看 HELL 攻略（異層 '+hellDone(tw)+'/5）▸</button>'
+             :'<div style="background:var(--chip);border-radius:16px;padding:12px">HELL：GameWith 未列'+esc(tw.nameJa)+'的 HELL 攻略，尚未確認（目前 HELL 只到ムスペルヘイム編共 6 座）。</div>')+
+          '<h4>已通關樓層勾選</h4><div class="meta">勾選會保存，重新開啟保留</div><div class="floors">'+floors+'</div>'+
+          (tw.url?'<p class="meta"><a href="#" data-ext="'+esc(tw.url)+'">GameWith '+esc(tw.nameJa)+'攻略頁</a></p>':'')+'</div>';
+      }
+    }
+    return row+'</section>';
+  }).join('');
+  if(!list.length)html+='<div class="empty">找不到符合的塔，換個關鍵字試試。</div>';
+  html+='<div class="footer">來源：GameWith タワポコ攻略まとめ。</div>';
+  document.getElementById('main').innerHTML=html;
+  document.querySelectorAll('[data-seg]').forEach(function(b){b.onclick=function(){towerSeg=b.dataset.seg;towerOpen=null;renderTower();};});
+  document.querySelectorAll('[data-tower]').forEach(function(b){b.onclick=function(){
+    towerOpen=towerOpen===b.dataset.tower?null:b.dataset.tower;renderTower();};});
+  document.querySelectorAll('[data-gohell]').forEach(function(b){b.onclick=function(){
+    towerSeg='hell';towerOpen=b.dataset.gohell;renderTower();window.scrollTo(0,0);};});
+  var tq=document.getElementById('towerQ');
+  if(tq)tq.addEventListener('input',function(){towerQuery=this.value;var v=this.value;renderTower();
+    var n=document.getElementById('towerQ');n.focus();n.setSelectionRange(v.length,v.length);});
+  document.querySelectorAll('[data-floor]').forEach(function(cb){cb.onchange=function(){
+    var parts=cb.dataset.floor.split(':');
+    towerProgress[parts[0]]=towerProgress[parts[0]]||{};
+    towerProgress[parts[0]][parts[1]]=cb.checked;
+    localStorage.setItem('pokodan-tower-progress',JSON.stringify(towerProgress));renderTower();};});
   bindExternal();
 }
 
@@ -588,19 +703,33 @@ function render(){
 }
 
 function buildFilterOptions(){
-  var types = new Set(), effects = new Set(), souls = new Set();
+  var types = new Set(), effects = new Set();
   DATA.characters.forEach(function(c){
     (c.typesZh||[]).forEach(function(x){types.add(x);});
     (c.effectLabels||[]).forEach(function(x){effects.add(x);});
-    (c.recSouls||[]).forEach(function(s){souls.add(s.ja);});
   });
-  function fill(id, values){
-    var sel = document.getElementById(id), cur = sel.value;
-    sel.innerHTML = '<option value="">不限</option>' + [...values].sort().map(function(v){
-      return '<option value="'+esc(v)+'">'+esc(v)+'</option>';}).join('');
-    sel.value = cur;
+  function chips(rowId, items, cur, attr){
+    var row = document.getElementById(rowId); if(!row) return;
+    row.querySelectorAll('.fchip').forEach(function(x){x.remove();});
+    items.forEach(function(it){
+      var b=document.createElement('button'); b.className='fchip'+(String(it.v)===String(cur)?' on':'');
+      b.textContent=it.t; b.dataset[attr]=it.v;
+      if(it.color && String(it.v)===String(cur)){b.style.background=it.color;b.style.borderColor=it.color;}
+      row.appendChild(b);
+    });
   }
-  fill('fType', types); fill('fEffect', effects); fill('fSoul', souls);
+  chips('fRatingRow',[{v:0,t:'全部評價'},{v:9,t:'評價 9.0 以上',color:'#ea580c'},{v:8,t:'評價 8.0 以上',color:'#0e9594'}],state.minRating,'rating');
+  chips('fTypeRow',[{v:'',t:'全部類型'}].concat([...types].sort().map(function(v){return{v:v,t:v};})),state.typeZh,'type');
+  chips('fEffectRow',[{v:'',t:'全部效果'}].concat([...effects].sort().map(function(v){return{v:v,t:v};})),state.effect,'effect');
+  var soulItems=[{v:'',t:'全部ソウル'}].concat((DATA.souls||[]).map(function(x){return{v:x.ja,t:x.zh+'（'+x.ja+'）'};}));
+  chips('fSoulRow',soulItems,state.soulJa,'soul');
+  document.querySelectorAll('[data-rating]').forEach(function(b){b.onclick=function(){state.minRating=Number(b.dataset.rating);shown=30;buildFilterOptions();renderChars();};});
+  document.querySelectorAll('[data-type]').forEach(function(b){b.onclick=function(){state.typeZh=b.dataset.type;shown=30;buildFilterOptions();renderChars();};});
+  document.querySelectorAll('[data-effect]').forEach(function(b){b.onclick=function(){state.effect=b.dataset.effect;shown=30;buildFilterOptions();renderChars();};});
+  document.querySelectorAll('[data-soul]').forEach(function(b){b.onclick=function(){state.soulJa=b.dataset.soul;shown=30;buildFilterOptions();renderChars();};});
+  var fb=document.getElementById('filterBtn');
+  if(fb){var active=state.minRating||state.typeZh||state.effect||state.soulJa;
+    fb.style.background=active?'var(--accent)':'';fb.style.color=active?'#fff':'';}
 }
 
 function applyData(json){
@@ -701,7 +830,7 @@ function init(){
     };
   });
   document.getElementById('filterBtn').onclick = function(){
-    document.getElementById('filterPanel').classList.toggle('open');
+    var fp=document.getElementById('filterPanel');fp.classList.toggle('open');this.textContent=fp.classList.contains('open')?'收起':'篩選';
   };
   renderTabs();
   var qTimer = null;
@@ -713,19 +842,11 @@ function init(){
     state.favoritesOnly = !state.favoritesOnly; shown = 30;
     this.classList.toggle('on', state.favoritesOnly); renderChars();
   };
-  document.getElementById('fRating').onchange = function(){ state.minRating = Number(this.value); shown = 30; renderChars(); };
   document.getElementById('fSort').onchange = function(){ state.sort = this.value; shown = 30; renderChars(); };
-  document.getElementById('fType').onchange = function(){ state.typeZh = this.value; shown = 30; renderChars(); };
-  document.getElementById('fEffect').onchange = function(){ state.effect = this.value; shown = 30; renderChars(); };
-  document.getElementById('fSoul').onchange = function(){ state.soulJa = this.value; shown = 30; renderChars(); };
   document.getElementById('clearFilter').onclick = function(){
     state.minRating = 0; state.sort = 'newest'; state.typeZh = ''; state.effect = ''; state.soulJa = '';
-    document.getElementById('fRating').value = '0';
     document.getElementById('fSort').value = 'newest';
-    document.getElementById('fType').value = '';
-    document.getElementById('fEffect').value = '';
-    document.getElementById('fSoul').value = '';
-    shown = 30; renderChars();
+    shown = 30; buildFilterOptions(); renderChars();
   };
   document.getElementById('updateBtn').onclick = function(){ checkUpdate(true); if(window.AndroidBridge && AndroidBridge.checkUiUpdate) AndroidBridge.checkUiUpdate(); };
   document.getElementById('soulBtn').onclick = openSouls;
