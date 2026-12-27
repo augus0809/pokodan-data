@@ -82,10 +82,72 @@
     return { active: active, ended: ended };
   }
 
+  // 聯動判斷（資料驅動）：進行中的聯動扭蛋才顯示聯動分頁；
+  // 聯動結束自動拿掉，下次新聯動資料進來自動新增，名稱依聯動。
+  function isCollabBanner(b) {
+    if (!b) return false;
+    return /コラボ/.test(b.nameJa || '') || /聯動/.test(b.nameZh || '');
+  }
+  function collabLabel(b) {
+    var zh = String((b && b.nameZh) || '')
+      .replace(/聯動(轉蛋|扭蛋|ガチャ)?(第[0-9０-９一二三四五六七八九十]+[彈弾])?/g, '')
+      .replace(/[・\s]+$/g, '').trim();
+    if (zh) return zh;
+    var ja = String((b && b.nameJa) || '')
+      .replace(/コラボ(ガチャ)?(第[0-9０-９]+[彈弾])?/g, '').trim();
+    return ja || '聯動';
+  }
+  function isCollabActive(b, now) {
+    if (!isCollabBanner(b)) return false;
+    var t = now == null ? Date.now() : now;
+    if (b.startsAt != null && b.startsAt > t) return false; // 尚未開始不顯示
+    return isBannerActive(b, t);
+  }
+  // 回傳進行中聯動清單（同聯動多彈合併）：[{id,label,tabLabel,banners,series,pickupDexes,endsAt}]
+  function activeCollabs(data, now) {
+    var banners = ((data && data.gacha && data.gacha.banners) || [])
+      .filter(function (b) { return isCollabActive(b, now); });
+    var byDex = {};
+    ((data && data.characters) || []).forEach(function (c) { byDex[c.dexNo] = c; });
+    var groups = {}, order = [];
+    banners.forEach(function (b) {
+      var label = collabLabel(b);
+      if (!groups[label]) {
+        groups[label] = { id: label, label: label, tabLabel: label + ' 聯動',
+                          banners: [], series: [], pickupDexes: [], endsAt: null };
+        order.push(label);
+      }
+      var g = groups[label];
+      g.banners.push(b);
+      if (b.endsAt != null) g.endsAt = g.endsAt == null ? b.endsAt : Math.max(g.endsAt, b.endsAt);
+      (b.pickups || []).forEach(function (p) {
+        [p.character, p.maxForm].concat(p.evolved || []).forEach(function (x) {
+          var dex = x && x.dexNo;
+          if (!dex) return;
+          if (g.pickupDexes.indexOf(dex) < 0) g.pickupDexes.push(dex);
+          var c = byDex[dex];
+          if (c && c.series && g.series.indexOf(c.series) < 0) g.series.push(c.series);
+        });
+      });
+    });
+    return order.map(function (k) { return groups[k]; });
+  }
+  // 聯動角色：同系列（歷史聯動角色全留）＋本期 pickup
+  function collabCharacters(data, collab) {
+    if (!data || !collab) return [];
+    var dexes = {};
+    (collab.pickupDexes || []).forEach(function (d) { dexes[d] = true; });
+    return (data.characters || []).filter(function (c) {
+      return dexes[c.dexNo] || (c.series && (collab.series || []).indexOf(c.series) >= 0);
+    }).sort(function (a, b) { return (b.rating || 0) - (a.rating || 0) || b.dexNo - a.dexNo; });
+  }
+
   var api = { ratingClass: ratingClass, matchesQuery: matchesQuery,
               filterCharacters: filterCharacters, gachaLabel: gachaLabel,
               gachaTargetDex: gachaTargetDex, isBannerActive: isBannerActive,
-              splitBanners: splitBanners };
+              splitBanners: splitBanners, isCollabBanner: isCollabBanner,
+              collabLabel: collabLabel, isCollabActive: isCollabActive,
+              activeCollabs: activeCollabs, collabCharacters: collabCharacters };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.PokodanLogic = api;
 })(typeof window !== 'undefined' ? window : globalThis);
