@@ -28,7 +28,7 @@ h1 .sub{font-size:13px;color:var(--muted);font-weight:600;margin-left:6px}
 .tab.on{color:#fff}
 .tab[data-tab="chars"].on{background:var(--accent)}
 .tab[data-tab="gacha"].on{background:#b45309}
-.tab[data-tab="eva"].on{background:#7c2d5e}
+.tab[data-tab^="collab"].on{background:#7c2d5e}
 .tab[data-tab="tower"].on{background:#0e6e5c}
 .searchrow{display:flex;gap:8px;margin-top:10px}
 .searchrow input{flex:1;border:1px solid var(--border);border-radius:12px;padding:10px 12px;
@@ -149,12 +149,7 @@ a{color:var(--accent)}
 <body>
 <header>
   <h1>波可龍迷宮攻略<span class="sub ja">ポコロンダンジョンズ</span></h1>
-  <nav class="tabs">
-    <button class="tab on" data-tab="chars">★7 查詢</button>
-    <button class="tab" data-tab="gacha">當期扭蛋</button>
-    <button class="tab" data-tab="eva">EVA 聯動</button>
-    <button class="tab" data-tab="tower">常駐塔攻略</button>
-  </nav>
+  <nav class="tabs" id="tabs"></nav>
   <div id="charTools">
     <div class="searchrow">
       <input id="q" type="search" placeholder="搜尋編號、日文名、中文譯名">
@@ -196,7 +191,7 @@ var DATA_URLS = [
   'https://cdn.jsdelivr.net/gh/augus0809/pokodan-data@main/data.json'
 ];
 var L = window.PokodanLogic;
-var DATA = null, tab = 'chars', shown = 30;
+var DATA = null, tab = 'chars', shown = 30, COLLABS = [];
 var state = { q:'', element:'', favoritesOnly:false, minRating:0, sort:'newest',
               typeZh:'', effect:'', soulJa:'' };
 var favorites = new Set(JSON.parse(localStorage.getItem('pokodan-favorites') || '[]'));
@@ -456,7 +451,7 @@ function renderGacha(){
     html += '<div class="countline" style="margin-top:18px">已結束的扭蛋（角色仍可在 ★7 查詢）</div>' +
       split.ended.map(function(b){ return bannerHtml(b, true); }).join('');
   }
-  html += '<div class="footer">扭蛋內容每週更新・抽取建議依 GameWith 評價與推薦度整理，僅供參考</div>';
+  html += '<div class="footer">扭蛋內容每天凌晨更新・抽取建議依 GameWith 評價與推薦度整理，僅供參考</div>';
   document.getElementById('main').innerHTML = html;
   document.querySelectorAll('[data-pickup]').forEach(function(el){
     el.onclick = function(){ var d = Number(el.dataset.pickup); if(d) openDetail(d); };
@@ -469,27 +464,52 @@ var EVA_CLAIMS = [
   ['daily-2026-12-15','每日登入票 12/15'], ['daily-2026-12-16','每日登入票 12/16'],
   ['daily-2026-12-17','每日登入票 12/17']
 ];
-function renderEva(){
-  var chars = DATA.characters.filter(function(c){ return c.series === 'エヴァンゲリオン'; })
-    .sort(function(a,b){ return (b.rating||0)-(a.rating||0); });
+// 聯動分頁資料驅動：無進行中聯動不顯示分頁；新聯動資料進來自動新增（名稱依聯動）。
+// 聯動角色仍留 ★7 列表；領取紀錄保留本機（EVA 用既有 pokodan-eva-claims，不清除）。
+function renderTabs(){
+  COLLABS = DATA ? L.activeCollabs(DATA) : [];
+  if(tab.indexOf('collab')===0 && !COLLABS[Number(tab.split(':')[1])]) tab = 'chars';
+  var tabs = [['chars','★7 查詢'],['gacha','當期扭蛋']]
+    .concat(COLLABS.map(function(c,i){ return ['collab:'+i, c.tabLabel]; }))
+    .concat([['tower','常駐塔攻略']]);
+  document.getElementById('tabs').innerHTML = tabs.map(function(t){
+    return '<button class="tab'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'">'+esc(t[1])+'</button>';
+  }).join('');
+  document.querySelectorAll('.tab').forEach(function(b){
+    b.onclick = function(){
+      tab = b.dataset.tab; renderTabs();
+      window.scrollTo(0, 0); render();
+    };
+  });
+}
+function renderCollab(collab){
+  if(!collab){ tab='chars'; renderTabs(); renderChars(); return; }
+  var chars = L.collabCharacters(DATA, collab);
+  var isEva = collab.label==='EVA' || collab.series.indexOf('エヴァンゲリオン')>=0;
+  var claimsHtml = '';
+  if(isEva){
+    claimsHtml = '<section class="banner" style="border-top:4px solid #7c2d5e"><h3>領取紀錄</h3>'+
+      EVA_CLAIMS.map(function(pair){
+        return '<label class="checkrow"><input type="checkbox" data-claim="'+pair[0]+'"'+
+          (evaClaims[pair[0]]?' checked':'')+'>'+pair[1]+'</label>';
+      }).join('')+'</section>';
+  }
   document.getElementById('main').innerHTML =
-    (Date.now() > Date.parse('2026-12-27T23:59:00+09:00')
-      ? '<div class="empty" style="padding:20px 16px">EVA 聯動已結束<br>聯動角色仍可在 ★7 查詢與下方列表查看</div>' : '')+
-    '<section class="banner" style="border-top:4px solid #7c2d5e"><h3>領取紀錄</h3>'+
-    EVA_CLAIMS.map(function(pair){
-      return '<label class="checkrow"><input type="checkbox" data-claim="'+pair[0]+'"'+
-        (evaClaims[pair[0]]?' checked':'')+'>'+pair[1]+'</label>';
-    }).join('')+'</section>'+
-    '<div class="countline">EVA 聯動 ★7 共 '+chars.length+' 位（依評價排序）</div>'+
+    collab.banners.map(function(b){ return bannerHtml(b, false); }).join('') +
+    claimsHtml +
+    '<div class="countline">'+esc(collab.tabLabel)+' ★7 共 '+chars.length+' 位（依評價排序）</div>'+
     (chars.length?'<div class="grid">'+chars.map(cardHtml).join('')+'</div>'
-      :'<div class="empty">沒有 EVA 聯動角色資料</div>');
+      :'<div class="empty">沒有聯動角色資料</div>');
   document.querySelectorAll('[data-claim]').forEach(function(cb){
     cb.onchange = function(){
       evaClaims[cb.dataset.claim] = cb.checked;
       localStorage.setItem('pokodan-eva-claims', JSON.stringify(evaClaims));
     };
   });
-  bindCards();
+  document.querySelectorAll('[data-pickup]').forEach(function(el){
+    el.onclick = function(){ var d = Number(el.dataset.pickup); if(d) openDetail(d); };
+  });
+  bindCards(); bindExternal();
 }
 
 function renderTower(){
@@ -563,7 +583,7 @@ function render(){
   document.getElementById('charTools').style.display = tab==='chars' ? '' : 'none';
   if(tab==='chars') renderChars();
   else if(tab==='gacha') renderGacha();
-  else if(tab==='eva') renderEva();
+  else if(tab.indexOf('collab')===0) renderCollab(COLLABS[Number(tab.split(':')[1])]);
   else renderTower();
 }
 
@@ -586,6 +606,7 @@ function buildFilterOptions(){
 function applyData(json){
   DATA = json;
   buildFilterOptions();
+  renderTabs();
   render();
 }
 
@@ -682,14 +703,7 @@ function init(){
   document.getElementById('filterBtn').onclick = function(){
     document.getElementById('filterPanel').classList.toggle('open');
   };
-  document.querySelectorAll('.tab').forEach(function(b){
-    b.onclick = function(){
-      tab = b.dataset.tab;
-      document.querySelectorAll('.tab').forEach(function(x){
-        x.classList.toggle('on', x === b); });
-      window.scrollTo(0, 0); render();
-    };
-  });
+  renderTabs();
   var qTimer = null;
   document.getElementById('q').addEventListener('input', function(ev){
     clearTimeout(qTimer);
