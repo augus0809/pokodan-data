@@ -473,7 +473,7 @@ function renderEva(){
   var chars = DATA.characters.filter(function(c){ return c.series === 'エヴァンゲリオン'; })
     .sort(function(a,b){ return (b.rating||0)-(a.rating||0); });
   document.getElementById('main').innerHTML =
-    (Date.now() > Date.parse('2026-12-29T23:59:00+09:00')
+    (Date.now() > Date.parse('2026-12-27T23:59:00+09:00')
       ? '<div class="empty" style="padding:20px 16px">EVA 聯動已結束<br>聯動角色仍可在 ★7 查詢與下方列表查看</div>' : '')+
     '<section class="banner" style="border-top:4px solid #7c2d5e"><h3>領取紀錄</h3>'+
     EVA_CLAIMS.map(function(pair){
