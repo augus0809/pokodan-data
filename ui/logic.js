@@ -142,7 +142,88 @@
     }).sort(function (a, b) { return (b.rating || 0) - (a.rating || 0) || b.dexNo - a.dexNo; });
   }
 
+  // Pickup 排序：依進化後 ★7（maxForm，否則 character）評價高→低，全部顯示不截斷
+  function pickupRating(p) {
+    if (!p) return 0;
+    if (p.maxForm && p.maxForm.rating != null) return p.maxForm.rating;
+    if (p.character && p.character.rating != null) return p.character.rating;
+    return 0;
+  }
+  function sortPickups(pickups) {
+    return (pickups || []).slice().sort(function (a, b) {
+      return pickupRating(b) - pickupRating(a);
+    });
+  }
+
+  // 詳情形態關係（與 Muse 版 formRelation 同規則）：依各形態取得方式判斷，
+  // 不用編號順序猜。全部極幻進化＝分歧；一基礎＋一極幻＝進化前後；
+  // 一基礎＋多極幻＝分歧進化；資料不足＝中性「形態 N」，不標進化前／後。
+  // forms: [{dexNo, obtain, ...}] → {kind, title, note, ordered:[{dexNo,label}]}
+  function formRelation(forms) {
+    forms = forms || [];
+    function isEvolved(f) { return (f.obtain || '').indexOf('極幻進化') >= 0; }
+    var evolved = forms.filter(isEvolved);
+    var bases = forms.filter(function (f) { return f.obtain && !isEvolved(f); });
+    var unknown = forms.filter(function (f) { return !f.obtain; });
+    var switchNote = '點任一形態，下面的評價、能力、推薦ソウル與技能會跟著切換，不用跳出去搜尋。評價來源：GameWith。';
+    function numbered(list, prefix) {
+      return list.map(function (f, i) { return { dexNo: f.dexNo, label: prefix + ' ' + (i + 1) }; });
+    }
+    if (!unknown.length && !bases.length && evolved.length >= 2) {
+      return { kind: 'branch',
+        title: evolved.length === 2 ? '兩種極幻進化' : evolved.length + ' 種極幻進化',
+        note: '這' + (evolved.length === 2 ? '兩' : evolved.length) +
+          '種都是極幻進化後的形態（分歧進化），不是進化前／進化後。' + switchNote,
+        ordered: numbered(evolved, '極幻進化') };
+    }
+    if (!unknown.length && bases.length === 1 && evolved.length === 1) {
+      return { kind: 'beforeAfter', title: '進化前後對照',
+        note: '點進化前／進化後，下面的評價、能力、推薦ソウル與技能會跟著切換，不用跳出去搜尋。評價來源：GameWith。',
+        ordered: [{ dexNo: bases[0].dexNo, label: '進化前' },
+                  { dexNo: evolved[0].dexNo, label: '進化後' }] };
+    }
+    if (!unknown.length && bases.length === 1 && evolved.length > 1) {
+      return { kind: 'diverge', title: '極幻進化分歧',
+        note: '進化前可分歧極幻進化成 ' + evolved.length + ' 種形態。' + switchNote,
+        ordered: [{ dexNo: bases[0].dexNo, label: '進化前' }]
+          .concat(numbered(evolved, '極幻進化')) };
+    }
+    return { kind: 'neutral', title: '形態對照',
+      note: '取得方式資料不足以確認進化關係，所以不標進化前／進化後。' + switchNote,
+      ordered: numbered(forms, '形態') };
+  }
+
+  // 塔適正角色：該屬性 ★7 評價前列（與 Muse 版 topByElement 同：前 6 位）
+  function topByElement(chars, element, limit) {
+    return (chars || []).filter(function (c) {
+      return c.mainElement === element && c.rating != null;
+    }).sort(function (a, b) {
+      return b.rating - a.rating || a.dexNo - b.dexNo;
+    }).slice(0, limit || 6);
+  }
+
+  // HELL 適正隊長：leadersJa 以／分隔、可能帶「技能：」等前綴與
+  // 「（GameWith 點名）」後綴；以日文名精確配對，找不到再以包含配對，
+  // 配不到的不編造（介面保留日文原名文字）。
+  function matchLeaders(chars, leadersJa) {
+    if (!leadersJa) return [];
+    var out = [], seen = {};
+    String(leadersJa).split('／').forEach(function (raw) {
+      var name = raw.replace(/^[^：]*：/, '')
+        .replace(/（GameWith[^）]*）/g, '').trim();
+      if (!name) return;
+      var m = (chars || []).find(function (c) { return c.nameJa === name; }) ||
+              (chars || []).find(function (c) {
+                return c.nameJa && c.nameJa.indexOf(name) >= 0; });
+      if (m && !seen[m.dexNo]) { seen[m.dexNo] = true; out.push(m); }
+    });
+    return out;
+  }
+
   var api = { ratingClass: ratingClass, matchesQuery: matchesQuery,
+              pickupRating: pickupRating, sortPickups: sortPickups,
+              formRelation: formRelation, topByElement: topByElement,
+              matchLeaders: matchLeaders,
               filterCharacters: filterCharacters, gachaLabel: gachaLabel,
               gachaTargetDex: gachaTargetDex, isBannerActive: isBannerActive,
               splitBanners: splitBanners, isCollabBanner: isCollabBanner,
