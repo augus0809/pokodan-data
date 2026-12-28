@@ -390,6 +390,7 @@ function openDetail(dex){
     '<div class="langseg"><button data-lang="zh" class="'+(detailLang==='zh'?'on':'')+'">中文翻譯</button>'+
       '<button data-lang="ja" class="ja '+(detailLang==='ja'?'on':'')+'">日文原文</button></div></div>' +
     formsHtml +
+    (c.detailNote?'<p class="meta" style="padding:8px 2px 0">'+esc(c.detailNote)+'</p>':'') +
     '<div class="hero"><div class="herohead" style="background:linear-gradient(135deg,'+elColor(c.mainElement)+','+elColor(c.mainElement)+'99)">'+
       '<div style="flex:1;min-width:0"><div class="stars">★★★★★★★</div>'+
       '<h2>'+esc(c.nameZh||c.nameJa)+'</h2><div class="ja" style="color:rgba(255,255,255,.85);font-size:14px">'+esc(c.nameJa)+'</div>'+
@@ -528,7 +529,7 @@ function cardHtml(c){
       '<div class="rowbetween"><span><span class="lbl">評價</span> '+ratingBadge(c.rating)+'</span>'+
       '<span><span class="lbl">屬性</span> <span class="eltext" style="color:'+elColor(c.mainElement)+'">'+esc(c.mainElement)+(c.subElement?' / '+esc(c.subElement):'')+'</span></span></div>' +
       '<div class="rowbetween" style="margin-top:6px"><span><span class="lbl">攻擊力</span> '+(c.atk!=null?'<span class="atkval">'+Number(c.atk).toLocaleString()+'</span>':'<span class="lbl">尚未確認</span>')+'</span>'+
-      '<span class="lbl">'+(c.hasDetail?'技能已翻譯':'點開翻譯技能')+'</span></div>' +
+      '<span class="lbl">'+(c.hasDetail?'技能已翻譯':(c.activeTextJa?'技能日文原文（未翻譯）':'點開翻譯技能'))+'</span></div>' +
       '<div style="margin-top:auto;padding-top:10px"><div class="rowbetween" style="margin-top:0"><span class="lbl">推薦ソウル</span>'+
       (souls?'<span class="lbl">'+(derived?'依技能推導':'GameWith 標示')+'</span>':'')+'</div>'+
       (souls?'<div class="soulchips">'+souls+'</div>':'<div class="lbl" style="margin-top:4px">尚未確認</div>')+'</div>' +
