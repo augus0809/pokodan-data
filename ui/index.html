@@ -268,6 +268,7 @@ var evaClaims = JSON.parse(localStorage.getItem('pokodan-eva-claims') ||
 var towerProgress = JSON.parse(localStorage.getItem('pokodan-tower-progress') || '{}');
 var towerSeg='tower', towerOpen=null, towerQuery='';
 var detailLang = 'zh', detailDex = null, updateMsg = '', fetchIdx = 0, manualUpdate = false;
+var checkingUpdate = false, lastCheckAt = 0, lastUiCheckAt = 0;
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -872,41 +873,53 @@ function loadLocalData(force){
 }
 function loadBundled(){ loadLocalData(false); }
 
+function finishCheck(){
+  checkingUpdate = false;
+  if(manualUpdate) finishUpdateBtn(updateMsg || '立即更新');
+  manualUpdate = false; renderStatus();
+}
 window.onDataDownloaded = function(updatedAt){
   var cur = DATA && DATA.updatedAt ? Date.parse(DATA.updatedAt) : 0;
   var next = updatedAt ? Date.parse(updatedAt) : 0;
+  // 遠端比現有舊（CDN 快取未更新）：換備援來源再試，不把舊版當最新
+  if(DATA && next && next < cur && fetchIdx < DATA_URLS.length - 1){
+    fetchIdx++;
+    fetchRemoteData();
+    return;
+  }
   if(next > cur || !DATA){
     loadLocalData(true);
     updateMsg = '已更新';
   } else {
+    // 同一 updatedAt 也可能是同時間重推的修正版：手動更新時重載快取
+    if(manualUpdate && next && next === cur) loadLocalData(true);
     updateMsg = manualUpdate ? '已是最新' : '';
   }
-  if(manualUpdate) finishUpdateBtn(updateMsg || '立即更新');
-  manualUpdate = false; renderStatus();
+  finishCheck();
 };
 window.onDataFetched = function(text){
   try {
     var json = JSON.parse(text);
     var cur = DATA && DATA.updatedAt ? Date.parse(DATA.updatedAt) : 0;
     var next = json.updatedAt ? Date.parse(json.updatedAt) : 0;
-    if(next > cur || !DATA){
+    if(next > cur || !DATA || (manualUpdate && next && next === cur)){
       applyData(json);
-      updateMsg = '已更新';
+      updateMsg = next > cur ? '已更新' : '已是最新';
     } else {
       updateMsg = manualUpdate ? '已是最新' : '';
     }
   } catch(e){ updateMsg = manualUpdate ? '更新失敗' : ''; }
-  if(manualUpdate) finishUpdateBtn(updateMsg || '立即更新');
-  manualUpdate = false; renderStatus();
+  finishCheck();
 };
 window.onDataFetchError = function(){
   if(fetchIdx < DATA_URLS.length - 1){
     fetchIdx++;
-    if(window.AndroidBridge && AndroidBridge.fetchData) AndroidBridge.fetchData(DATA_URLS[fetchIdx]);
+    fetchRemoteData();
     return;
   }
   updateMsg = manualUpdate ? '更新失敗（用現有資料）' : '';
   if(manualUpdate) finishUpdateBtn('更新失敗');
+  checkingUpdate = false;
   manualUpdate = false; renderStatus();
 };
 function setUpdateBtn(text, disabled){
@@ -920,6 +933,8 @@ function finishUpdateBtn(text){
   setTimeout(function(){ setUpdateBtn('立即更新', false); }, 2500);
 }
 function checkUpdate(manual){
+  // 手動更新進行中時，自動檢查不可覆蓋 manualUpdate 旗標（結果訊息會被吃掉）
+  if(!manual && manualUpdate) return;
   manualUpdate = !!manual; fetchIdx = 0;
   if(manual){ updateMsg = '更新中…'; renderStatus(); setUpdateBtn('更新中…', true); }
   if(window.AndroidBridge && AndroidBridge.fetchData){
@@ -930,6 +945,26 @@ function checkUpdate(manual){
       .catch(function(){ window.onDataFetchError(); });
   }
 }
+
+// 回前景即時同步：切回 APP／恢復網路時自動檢查資料與介面新版。
+// 30 秒防重複（visibility/focus/pageshow 常同時觸發）；起始值=載入時間，
+// 冷啟動已排 checkUpdate(false)，30 秒內回前景不重複抓。
+// 手動更新進行中直接跳過，不覆蓋 manualUpdate；MainActivity onResume 也會呼叫此函式。
+var lastAutoSyncAt = Date.now();
+window.autoSyncOnResume = function(){
+  var now = Date.now();
+  if(now - lastAutoSyncAt < 30000) return;
+  if(manualUpdate) return;
+  lastAutoSyncAt = now;
+  checkUpdate(false);
+  if(window.AndroidBridge && AndroidBridge.checkUiUpdate) AndroidBridge.checkUiUpdate();
+};
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState === 'visible') window.autoSyncOnResume();
+});
+window.addEventListener('focus', function(){ window.autoSyncOnResume(); });
+window.addEventListener('pageshow', function(){ window.autoSyncOnResume(); });
+window.addEventListener('online', function(){ window.autoSyncOnResume(); });
 
 function init(){
   var chips = ['', '火', '水', '森', '雷', '無'];
