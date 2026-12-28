@@ -36,10 +36,11 @@ h1 .sub{font-size:14px;color:var(--dim);font-weight:700}
 .favbtn{border:1px solid var(--border);border-radius:16px;padding:6px 12px;min-height:36px;font-weight:700;white-space:nowrap;
   background:var(--card);color:var(--text);cursor:pointer;font-size:16px}
 .favbtn.on{background:#ff5d8f;border-color:#ff5d8f;color:#fff}
-.statusrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:8px;font-size:14px;color:var(--dim)}
+.statusrow{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding-top:8px;font-size:13.5px;color:var(--dim)}
 .statusrow .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pill{border:1px solid var(--border);background:var(--card);color:var(--text);
+.pill{border:1px solid var(--border);background:var(--card);color:var(--text);flex:none;
   border-radius:999px;padding:4px 10px;font-size:14px;min-height:36px;font-weight:700;cursor:pointer;white-space:nowrap}
+.statusrow .pill{padding:2px 8px;font-size:13px;min-height:32px}
 .chips{display:flex;gap:4px;padding:6px 0;flex-wrap:wrap;align-items:center}
 .chip{border:1px solid var(--border);background:var(--card);color:var(--text);
   border-radius:999px;padding:4px 8px;min-height:36px;font-size:14px;font-weight:500;cursor:pointer}
@@ -188,6 +189,34 @@ a{color:var(--accent)}
 .frow .flabel{font-size:14px;font-weight:600;color:var(--dim)}
 .fchip{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:4px 8px;min-height:36px;font-size:14px;cursor:pointer}
 .fchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.formbtn img,.formbtn .ph{width:48px;height:48px;border-radius:12px;object-fit:cover;background:var(--chip);flex:none}
+.formbtn .ph{display:flex;align-items:center;justify-content:center;font-weight:800;color:#475569}
+.towercard{scroll-margin-top:150px}
+.jumpselect{flex:1;min-width:0;border:1px solid var(--border);border-radius:16px;background:var(--card);
+  color:var(--text);padding:8px 12px;font-size:16px;font-weight:600;min-height:40px}
+.guidefig{margin:0;overflow:hidden;border-radius:16px;border:1px solid var(--border);background:var(--chip)}
+.guidefig button{display:block;width:100%;border:none;padding:0;background:none;cursor:pointer}
+.guidefig img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;display:block}
+.guidefig.wide img{aspect-ratio:690/189;object-fit:cover}
+.guidefig figcaption{padding:6px 8px;font-size:14px;font-weight:600;line-height:20px}
+.guidefig figcaption .ja{display:block;font-size:12px;font-weight:400;color:var(--dim)}
+.leaderchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.leaderchip{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:16px;
+  background:var(--card);color:var(--text);padding:4px 12px 4px 4px;cursor:pointer;text-align:left}
+.leaderchip img,.leaderchip .ph{width:44px;height:44px;border-radius:12px;object-fit:cover;background:var(--chip);flex:none}
+.leaderchip .ph{display:flex;align-items:center;justify-content:center;font-weight:800;color:#475569}
+.leaderchip .lname{display:block;max-width:144px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:700}
+.leaderchip .lja{display:block;max-width:144px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--dim)}
+.lightbox{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.88);color:#fff;overflow-y:auto;display:none}
+.lightbox.open{display:block}
+.lightbox .lbin{max-width:768px;margin:0 auto;padding:0 16px 40px}
+.lightbox .lbhead{position:sticky;top:0;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.88);padding:12px 0}
+.lightbox .lbhead p{flex:1;min-width:0;margin:0;font-weight:700;line-height:24px}
+.lightbox .lbhead .ja{font-size:14px;font-weight:600;color:rgba(255,255,255,.7)}
+.lightbox .lbclose{flex:none;border:none;border-radius:999px;background:#fff;color:#000;
+  padding:4px 16px;min-height:36px;font-weight:700;cursor:pointer}
+.lightbox img.lbimg{width:100%;border-radius:16px;display:block}
+.lightbox a{color:#fff;font-weight:600}
 </style>
 </head>
 <body>
@@ -221,6 +250,7 @@ a{color:var(--accent)}
 </header>
 <main id="main"><div class="skeleton"><div class="sk"></div><div class="sk"></div></div></main>
 <div class="sheetwrap" id="sheetWrap"><div class="sheet" id="sheet"></div></div>
+<div class="lightbox" id="lightbox" role="dialog" aria-label="攻略圖放大"></div>
 <script src="logic.js"></script>
 <script>
 'use strict';
@@ -260,7 +290,8 @@ function statusText(){
   return (updateMsg?updateMsg+'・':'')+'★7 '+total.toLocaleString()+' 位・已翻譯 '+
     translated.toLocaleString()+'/'+total.toLocaleString()+(dateStr?'・'+dateStr:'');
 }
-function renderStatus(){ document.getElementById('statusLine').textContent = statusText(); }
+function renderStatus(){ var el=document.getElementById('statusLine');
+  el.textContent = statusText(); el.title = statusText(); }
 
 function activeFilterSummary(){
   var parts = [];
@@ -329,25 +360,30 @@ function openDetail(dex){
         var tx = detailLang==='zh' ? (t.textZh||t.textJa) : (t.textJa||t.textZh);
         return '<p>'+(t.cost!=null?t.cost+' 連鎖：':'')+esc(tx||'')+'</p>';}).join('')+'</div>';
   }
-  var forms = '';
-  if(c.forms && c.forms.length){
-    forms = '<div class="section"><h3>其他形態</h3>'+c.forms.map(function(f){
-      return '<p>No.'+f.dexNo+' '+esc(f.nameZh||f.nameJa)+
-        (f.rating!=null?'（評價 '+Number(f.rating).toFixed(1)+'）':'')+'</p>';}).join('')+'</div>';
-  }
   var soulText = detailLang==='zh' ? (c.recSoulTextZh||c.recSoulTextJa) : (c.recSoulTextJa||c.recSoulTextZh);
   var soulHead = detailLang==='zh' ? (c.recSoulHeadlineZh||c.recSoulHeadlineJa) : (c.recSoulHeadlineJa||c.recSoulHeadlineZh);
   var formsHtml='';
   if(c.forms && c.forms.length>1){
-    formsHtml='<div class="section"><h3>'+(c.forms.length===2?'兩種極幻進化':'形態對照')+'</h3><div class="formgrid" style="margin-top:8px">'+
-      c.forms.map(function(f){var fc=byDex(f.dexNo);
-        return '<button class="formbtn'+(f.dexNo===dex?' on':'')+'" data-form="'+f.dexNo+'">'+
-        '<div style="display:flex;justify-content:space-between;gap:6px"><strong>極幻進化</strong>'+ratingBadge(f.rating)+'</div>'+
-        '<div style="display:flex;gap:8px;margin-top:6px;align-items:center">'+(fc?imgTag(fc.iconSourceUrl,f.nameZh):'')+
+    // 形態標籤細分（與 Muse 版同規則）：分歧極幻／進化前後／資料不足中性標示
+    var rel = L.formRelation(c.forms.map(function(f){
+      var fc = byDex(f.dexNo);
+      return { dexNo:f.dexNo, obtain:fc ? fc.obtain : null }; }));
+    var formByDex = {};
+    c.forms.forEach(function(f){ formByDex[f.dexNo] = f; });
+    formsHtml='<div class="section"><h3>'+esc(rel.title)+'</h3><div class="formgrid" style="margin-top:8px">'+
+      rel.ordered.map(function(o){var f=formByDex[o.dexNo]; if(!f) return '';
+        var fc=byDex(f.dexNo);
+        return '<button class="formbtn'+(f.dexNo===dex?' on':'')+'" data-form="'+f.dexNo+'" aria-pressed="'+(f.dexNo===dex)+'">'+
+        '<div style="display:flex;justify-content:space-between;gap:6px"><strong style="white-space:nowrap">'+esc(o.label)+'</strong>'+ratingBadge(f.rating)+'</div>'+
+        '<div style="display:flex;gap:8px;margin-top:6px;align-items:center">'+(fc?imgTag(fc.iconSourceUrl,f.nameZh||f.nameJa):'')+
         '<strong>'+esc(f.nameZh||f.nameJa)+'</strong></div>'+
-        '<div class="meta">No.'+f.dexNo+(fc?'・★'+(fc.rarity||7)+'・'+esc(fc.mainElement):'')+'</div>'+
+        '<div class="meta">No.'+f.dexNo+(fc?'・★'+(fc.rarity||7)+'・'+esc(fc.mainElement)+
+          (fc.subElement&&fc.subElement!==fc.mainElement?'/'+esc(fc.subElement):'')+
+          (fc.obtain?'・'+esc(fc.obtain):''):'')+'</div>'+
+        (fc?'<div class="meta">攻擊 <strong>'+(fc.atk!=null?Number(fc.atk).toLocaleString():'尚未確認')+
+          '</strong>・HP <strong>'+(fc.hp!=null?Number(fc.hp).toLocaleString():'尚未確認')+'</strong></div>':'')+
         (f.dexNo===dex?'<div style="color:var(--accent);font-size:12px;font-weight:700">目前顯示中</div>':'<div style="font-size:12px">&nbsp;</div>')+'</button>';}).join('')+
-      '</div><p class="meta">點任一形態，下面的評價、能力、推薦ソウル與技能會跟著切換，不用跳出去搜尋。評價來源：GameWith。</p></div>';
+      '</div><p class="meta">'+esc(rel.note)+'</p></div>';
   }
   document.getElementById('sheet').innerHTML = '<div class="sheetinner">' +
     '<div class="topbar"><button class="backbtn" id="sheetClose">← 返回</button>'+
@@ -379,7 +415,7 @@ function openDetail(dex){
       (souls?'<div class="soulchips">'+souls+'</div>':'<p>尚無推薦</p>')+
       (soulHead?'<p>'+esc(soulHead)+'</p>':'')+(soulText?'<p>'+esc(soulText)+'</p>':'')+
       (c.recSoulSource?'<p class="meta">來源：'+(c.recSoulSource==='gamewith'?'GameWith':'推導')+'</p>':'')+
-    '</div>' + forms +
+    '</div>' +
     skillSection('隊長技能（リーダースキル）', c.leaderNameZh, c.leaderNameJa, c.leaderTextZh, c.leaderTextJa) +
     skillSection('隊長技能＋', null, null, c.leaderPlusTextZh, c.leaderPlusTextJa) +
     skillSection('主動技能（アクティブスキル）', c.activeNameZh, c.activeNameJa, c.activeTextZh, c.activeTextJa,
@@ -411,9 +447,44 @@ function bindExternal(){
   });
 }
 window.onAppBack = function(){
+  if(document.getElementById('lightbox').classList.contains('open')){ closeLightbox(); return true; }
   if(document.getElementById('sheetWrap').classList.contains('open')){ closeSheet(); return true; }
   return false;
 };
+// 攻略圖燈箱：點縮圖才載原圖（sourceUrl），含圖說與 GameWith 原頁連結
+var towerImgByKey = {};
+function openLightbox(key){
+  var im = towerImgByKey[key]; if(!im) return;
+  var lb = document.getElementById('lightbox');
+  lb.innerHTML = '<div class="lbin"><div class="lbhead"><p>'+esc(im.captionZh||im.captionJa||'')+
+    (im.captionJa && im.captionJa!==im.captionZh
+      ? ' <span class="ja">'+esc(im.captionJa)+'</span>' : '')+'</p>'+
+    '<button class="lbclose" id="lbClose">關閉</button></div>'+
+    '<img class="lbimg" src="'+esc(im.sourceUrl)+'" alt="'+esc(im.captionZh||'')+'攻略圖原圖，來源 GameWith">'+
+    '<p style="font-size:14px;color:rgba(255,255,255,.8)">圖片來源：GameWith 圖文攻略'+
+    (im.pageUrl?'，<a href="#" data-ext="'+esc(im.pageUrl)+'">看 GameWith 原頁圖文</a>':'')+'。</p></div>';
+  lb.classList.add('open'); lb.scrollTop = 0;
+  document.getElementById('lbClose').onclick = closeLightbox;
+  bindExternal();
+}
+function closeLightbox(){ document.getElementById('lightbox').classList.remove('open'); }
+function guideFig(im, wide){
+  towerImgByKey[im.key] = im;
+  return '<figure class="guidefig'+(wide?' wide':'')+'">'+
+    '<button type="button" data-lb="'+esc(im.key)+'" aria-label="放大攻略圖：'+esc(im.captionZh||'')+'">'+
+    '<img loading="lazy" src="'+esc(im.sourceUrl)+'" alt="'+esc(im.captionZh||'')+'攻略圖，來源 GameWith"></button>'+
+    '<figcaption>'+esc(im.captionZh||im.captionJa||'')+
+    (im.captionJa && im.captionJa!==im.captionZh
+      ? '<span class="ja">'+esc(im.captionJa)+'</span>' : '')+'</figcaption></figure>';
+}
+function leaderChipsHtml(leaders){
+  return '<div class="leaderchips">'+leaders.map(function(c){
+    return '<button type="button" class="leaderchip" data-leader="'+c.dexNo+'">'+
+      imgTag(c.iconSourceUrl, c.nameZh||c.nameJa)+
+      '<span><span class="lname">'+esc(c.nameZh||c.nameJa)+'</span>'+
+      '<span class="lja ja">'+esc(c.nameJa)+'</span></span>'+ratingBadge(c.rating)+'</button>';
+  }).join('')+'</div>';
+}
 
 function openSouls(){
   var souls = DATA.souls || [];
@@ -497,10 +568,7 @@ function bannerHtml(b, ended){
   var remain='';
   if(b.endsAt){var ms=b.endsAt-Date.now();
     remain=ms>0?'剩 '+Math.floor(ms/86400000)+' 天 '+Math.floor(ms%86400000/3600000)+' 小時 '+Math.floor(ms%3600000/60000)+' 分':'已結束';}
-  var pickups=(b.pickups||[]).slice().sort(function(x,y){
-    var rx=(x.maxForm&&x.maxForm.rating)||(x.character&&x.character.rating)||0;
-    var ry=(y.maxForm&&y.maxForm.rating)||(y.character&&y.character.rating)||0;return ry-rx;});
-  var shownP=pickups.slice(0,8);
+  var pickups=L.sortPickups(b.pickups||[]); // 全部 Pickup 顯示，不截前 8 位
   return '<section class="banner" id="banner-'+esc(b.nameJa)+'" style="scroll-margin-top:128px'+(ended?';opacity:.85':'')+'">'+
     (b.bannerSourceUrl?imgTag(b.bannerSourceUrl,b.nameZh,'bimg'):'')+
     '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><h3>'+esc(b.nameZh)+'</h3>'+
@@ -513,12 +581,11 @@ function bannerHtml(b, ended){
       '<ul class="tight" style="margin:4px 0 0">'+(b.stars!=null?'<li>GameWith 推薦度 '+starStr(b.stars)+'（'+b.stars+' 星）</li>':'<li>GameWith 未給推薦星級（常時開催池）</li>')+'</ul></div>'+
     (b.featuresZh&&b.featuresZh.length?'<h4 style="margin:12px 0 4px">卡池特點</h4><ul class="tight">'+b.featuresZh.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>':'')+
     (pickups.length?'<h4 style="margin:12px 0 2px">Pickup 角色</h4><div class="meta">'+pickups.length+' 位，依進化後 ★7 的 GameWith 評價排序；點開看技能與推薦ソウル</div>'+
-      '<div class="grid" style="margin-top:8px">'+shownP.map(function(pk){
+      '<div class="grid" style="margin-top:8px">'+pickups.map(function(pk){
         var d=L.gachaTargetDex(pk), t=d?byDex(d):null;
         var label='<span class="picklabel" style="background:'+(pk.baseRarity===7?'#0e9594':'#7c4dff')+'">'+esc(L.gachaLabel(pk))+'</span>';
         return '<div>'+label+(t?cardHtml(t):'<div class="banner" style="margin:0"><strong class="ja">'+esc(pk.nameJa)+'</strong></div>')+'</div>';
-      }).join('')+'</div>'+
-      (pickups.length>8?'<div class="meta" style="margin-top:8px">顯示前 8 位（共 '+pickups.length+' 位）</div>':''):'')+
+      }).join('')+'</div>':'')+
     '</section>';
 }
 function renderGacha(){
@@ -623,13 +690,18 @@ function renderTower(){
     return true;});
   var html='<div class="headcard towerhead"><h2>常駐塔攻略（常設タワポコ）</h2>'+
     '<p style="line-height:28px;margin:4px 0 0">タワーオブポコロン共 13 座：フィンブル編〜アルフヘイム編 8 座為常設，コキュートス編之後 5 座為復刻開催（以遊戲內開催期間為準）。每座 1–30 階，20／25／30 階有限定裝備；フィンブル〜ムスペルヘイム另有 HELL。</p>'+
-    '<p style="color:rgba(255,255,255,.9);font-size:14px;margin:8px 0 0">攻略圖已備妥 '+images.length+' 張</p></div>'+
+    '<p style="color:rgba(255,255,255,.9);font-size:14px;margin:8px 0 0">攻略圖已備妥 '+images.length+' 張（點圖放大看原圖）</p></div>'+
     '<div class="seg">'+[['tower','常駐塔 '+towers.length+' 座'],['hell','HELL '+Object.keys(hell).length+' 座'],['search','搜尋']].map(function(x){
       return '<button data-seg="'+x[0]+'" class="'+(towerSeg===x[0]?'on'+(x[0]==='hell'?' hell':''):'')+'">'+x[1]+'</button>';}).join('')+'</div>'+
+    '<label style="display:flex;align-items:center;gap:8px;font-weight:700;margin-top:12px">快速跳塔'+
+      '<select class="jumpselect" id="towerJump" aria-label="快速跳到塔">'+
+      '<option value="">選擇塔，展開並跳過去…</option>'+
+      towers.map(function(tw){return '<option value="'+tw.key+'">'+esc(tw.nameZh)+'（'+esc(tw.nameJa)+'）'+
+        (hell[tw.key]?'・有 HELL':'')+'</option>';}).join('')+'</select></label>'+
     (towerSeg==='search'?'<input id="towerQ" type="search" placeholder="搜尋塔：日文原名 / 中文名 / Boss名 / HELL" value="'+esc(towerQuery)+'" style="width:100%;margin-top:12px;border:1px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);padding:8px 16px;font-size:16px;min-height:36px">':'');
   html+=list.map(function(tw){
     var h=hell[tw.key], open=towerOpen===tw.key, prog=towerProgress[tw.key]||{};
-    var row='<section class="towercard"><button class="towerrow" data-tower="'+tw.key+'">'+bossImg(tw)+
+    var row='<section class="towercard" id="tower-'+towerSeg+'-'+tw.key+'"><button class="towerrow" data-tower="'+tw.key+'">'+bossImg(tw)+
       '<span style="flex:1;min-width:0"><strong style="font-size:16px">'+esc(tw.nameZh)+'</strong> '+
       '<span class="ja" style="color:var(--dim);font-size:14px;font-weight:700">'+esc(tw.nameJa)+'</span>'+
       '<span class="ja" style="display:block;font-size:12px;color:var(--dim);font-weight:600">Boss：'+esc(tw.bossJa||'')+'</span></span>'+
@@ -638,35 +710,64 @@ function renderTower(){
       '<strong style="color:var(--dim)">'+(open?'▾':'▸')+'</strong></button>';
     if(open){
       var imgs=images.filter(function(im){return im.towerKey===tw.key&&im.sourceUrl;});
+      function imgsOf(scope,kind){return imgs.filter(function(im){return im.scope===scope&&im.kind===kind;});}
       if(towerSeg==='hell'&&h){
+        var hellBanner=imgsOf('hell','banner')[0], hellGuides=imgsOf('hell','guide');
         row+='<div style="border:1px solid #b33a3a;border-radius:16px;padding:12px;margin-top:12px">'+
           '<h4 style="margin:0;color:#b33a3a">HELL 攻略（異層1–5階）</h4>'+
           '<div class="meta">'+esc(tw.nameJa)+'30階通關後解放・'+esc(h.period||'')+'・已通關異層 '+hellDone(tw)+'/5</div>'+
           '<p>Boss：<strong class="ja">'+esc(h.bossJa)+'</strong>・武器：<span class="ja">'+esc(h.weaponJa)+'</span>・兜：<span class="ja">'+esc(h.helmJa)+'</span>・鎧：<span class="ja">'+esc(h.armorJa)+'</span></p>'+
           (h.rewardNote?'<p>'+esc(h.rewardNote)+'</p>':'')+
+          (hellBanner?guideFig(hellBanner,true):'')+
+          (hellGuides.length?'<div class="towerimgs">'+hellGuides.map(function(im){return guideFig(im);}).join('')+'</div>':'')+
           (h.floors||[]).map(function(fl){
+            var floorImgs=imgsOf('hell'+fl.floor,'guide');
+            var leaders=L.matchLeaders(DATA.characters, fl.leadersJa);
             return '<details style="background:var(--chip);border-radius:12px;padding:12px;margin-top:8px">'+
               '<summary style="cursor:pointer;font-weight:700">異層'+fl.floor+'階'+(prog['hell'+fl.floor]?'（已通關）':'')+
-              (fl.rewardJa?' <span class="ja meta">'+esc(fl.rewardJa)+'</span>':'')+'</summary>'+
+              (fl.rewardJa?' <span class="ja meta">'+esc(fl.rewardJa)+'</span>':'')+
+              '<span class="meta" style="display:block">攻略圖 '+floorImgs.length+' 張</span></summary>'+
+              (floorImgs.length?'<div class="towerimgs">'+floorImgs.map(function(im){return guideFig(im);}).join('')+'</div>'
+                :'<p class="meta">本異層尚無攻略圖（GameWith 未提供截圖）。</p>')+
+              (leaders.length?'<p style="font-weight:700;font-size:14px;margin:12px 0 0">GameWith 適正隊長（點小圖看技能與推薦ソウル）</p>'+leaderChipsHtml(leaders):'')+
               (fl.bossJa?'<p>Boss／關鍵敵人：<span class="ja">'+esc(fl.bossJa)+'</span></p>':'')+
-              (fl.leadersJa?'<p class="meta">GameWith 適正隊長／關鍵角色：<span class="ja">'+esc(fl.leadersJa)+'</span></p>':'')+
+              (fl.leadersJa&&!leaders.length?'<p class="meta">GameWith 適正隊長／關鍵角色：<span class="ja">'+esc(fl.leadersJa)+'</span></p>':'')+
               '<ul class="tight">'+(fl.tips||[]).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'+
               '<label style="display:inline-flex;gap:6px;align-items:center;border:1px solid var(--border);background:var(--card);border-radius:999px;padding:4px 12px;font-weight:700;margin-top:8px">'+
               '<input type="checkbox" data-floor="'+tw.key+':hell'+fl.floor+'"'+(prog['hell'+fl.floor]?' checked':'')+' style="width:20px;height:20px;accent-color:#b33a3a">異層'+fl.floor+'階已通關</label>'+
-              (fl.url?' <a href="#" data-ext="'+esc(fl.url)+'">GameWith 異層'+fl.floor+'階攻略頁</a>':'')+'</details>';}).join('')+'</div>';
+              (fl.url?' <a href="#" data-ext="'+esc(fl.url)+'">GameWith 異層'+fl.floor+'階攻略頁</a>':'')+'</details>';}).join('')+
+          '<p class="meta">適正角色為 GameWith 各異層頁點名（日文原名）；敵人攻擊模式、推薦裝備與通關隊伍細節見各異層連結。查不到的項目標示尚未確認，不編造。</p></div>';
       } else {
         var floors='';for(var f=1;f<=30;f++)floors+='<label class="'+(prog[f]?'done':'')+'"><input type="checkbox" data-floor="'+tw.key+':'+f+'"'+(prog[f]?' checked':'')+'>'+f+'階</label>';
+        var banner=imgsOf('tower','banner')[0], guideImgs=imgsOf('tower','guide'),
+            equipIcons=imgsOf('tower','equip-icon');
+        var fitChars=L.topByElement(DATA.characters, tw.element, 6);
         row+='<div style="margin-top:12px"><span style="background:#0e6e5c;color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700">'+esc(tw.status||'')+'</span> '+
           '<span class="meta">已通關 '+doneCount(tw)+'/30'+(h?'・HELL 異層 '+hellDone(tw)+'/5':'')+'</span>'+
+          (banner?'<div style="margin-top:8px">'+guideFig(banner,true)+'</div>':'')+
+          '<p class="meta" style="margin-top:8px">Boss：<span class="ja">'+esc(tw.bossJa||'')+'</span>'+
+          (tw.element?'・關鍵限制屬性 '+esc(tw.element)+(tw.elementNote?'（'+esc(tw.elementNote)+'）':''):'')+'</p>'+
           '<div style="height:8px;border-radius:999px;background:var(--chip);margin-top:8px"><div style="height:8px;border-radius:999px;background:#0e6e5c;width:'+(doneCount(tw)/30*100)+'%"></div></div>'+
           '<p style="line-height:28px">'+esc(tw.feature||'')+'</p>'+
-          (imgs.length?'<h4>攻略圖（GameWith 圖文）</h4><div class="meta">點圖放大看原圖</div><div class="towerimgs">'+imgs.slice(0,12).map(function(im){return imgTag(im.sourceUrl,im.captionZh||tw.nameZh);}).join('')+'</div>':'')+
-          '<h4>限定裝備獎勵（20／25／30階）</h4><ul class="tight">'+(tw.rewards||[]).map(function(r){return '<li>'+r.floor+'階 <span class="ja"><strong>'+esc(r.nameJa)+'</strong></span> — '+esc(r.note)+'</li>';}).join('')+
-          (tw.first15?'<li>15階初回獎勵 '+esc(tw.first15)+'</li>':'')+'</ul>'+
+          '<h4>攻略圖（GameWith 圖文）</h4><div class="meta">點圖放大看原圖</div>'+
+          (guideImgs.length?'<div class="towerimgs">'+guideImgs.map(function(im){return guideFig(im);}).join('')+'</div>'+
+            '<p class="meta">1–30 階 GameWith 只有樓層表格、沒有每層截圖，尚無每層攻略圖；各階限制見下方文字攻略。</p>'
+            :'<p class="meta">GameWith '+esc(tw.nameJa)+'攻略頁尚無機關／Boss 攻略截圖（只有橫幅圖與裝備小圖）；1–30 階尚無每層攻略圖，以下方文字攻略與 GameWith 原頁樓層表格為準。</p>')+
+          '<h4>限定裝備獎勵（20／25／30階）</h4><ul class="tight" style="list-style:none;padding-left:0">'+(tw.rewards||[]).map(function(r){
+            var icon=equipIcons.find(function(im){return im.captionJa===r.nameJa;});
+            return '<li style="display:flex;align-items:center;gap:8px;margin-top:6px">'+
+              (icon?'<img loading="lazy" src="'+esc(icon.sourceUrl)+'" alt="" style="width:44px;height:44px;border-radius:12px;object-fit:cover;background:var(--chip);flex:none">'
+                   :'<span style="width:44px;height:44px;border-radius:12px;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--dim);flex:none">尚無圖</span>')+
+              '<span><strong>'+r.floor+'階</strong> <span class="ja"><strong>'+esc(r.nameJa)+'</strong></span> — '+esc(r.note)+'</span></li>';}).join('')+
+          (tw.first15?'<li style="margin-top:6px">15階初回獎勵 '+esc(tw.first15)+'</li>':'')+'</ul>'+
           '<h4>關鍵樓層限制與攻略重點</h4><ul class="tight">'+(tw.keyFloors||[]).concat(tw.tips||[]).map(function(k){return '<li>'+esc(k)+'</li>';}).join('')+'</ul>'+
           (tw.equipSoul?'<p style="line-height:28px">'+esc(tw.equipSoul)+'</p>':'')+
           (h?'<button class="pill" data-gohell="'+tw.key+'" style="width:100%;background:#b33a3a;color:#fff;border:none;padding:8px 16px;font-weight:700">看 HELL 攻略（異層 '+hellDone(tw)+'/5）▸</button>'
              :'<div style="background:var(--chip);border-radius:16px;padding:12px">HELL：GameWith 未列'+esc(tw.nameJa)+'的 HELL 攻略，尚未確認（目前 HELL 只到ムスペルヘイム編共 6 座）。</div>')+
+          '<h4>適正角色（★7・'+esc(tw.element||'')+'屬性評價前列）</h4>'+
+          '<div class="meta">依關鍵限制屬性從本地★7資料挑選，評價來源 GameWith；點開看技能與推薦ソウル</div>'+
+          (fitChars.length?'<div class="grid" style="margin-top:8px">'+fitChars.map(cardHtml).join('')+'</div>'
+            :'<p class="meta">本地資料尚無'+esc(tw.element||'')+'屬性★7角色，尚未確認。</p>')+
           '<h4>已通關樓層勾選</h4><div class="meta">勾選會保存，重新開啟保留</div><div class="floors">'+floors+'</div>'+
           (tw.url?'<p class="meta"><a href="#" data-ext="'+esc(tw.url)+'">GameWith '+esc(tw.nameJa)+'攻略頁</a></p>':'')+'</div>';
       }
@@ -680,7 +781,22 @@ function renderTower(){
   document.querySelectorAll('[data-tower]').forEach(function(b){b.onclick=function(){
     towerOpen=towerOpen===b.dataset.tower?null:b.dataset.tower;renderTower();};});
   document.querySelectorAll('[data-gohell]').forEach(function(b){b.onclick=function(){
-    towerSeg='hell';towerOpen=b.dataset.gohell;renderTower();window.scrollTo(0,0);};});
+    towerSeg='hell';towerOpen=b.dataset.gohell;renderTower();scrollToTower(b.dataset.gohell);};});
+  var jump=document.getElementById('towerJump');
+  if(jump)jump.onchange=function(){
+    if(!this.value)return;
+    var key=this.value;
+    towerSeg=(towerSeg==='hell'&&hell[key])?'hell':'tower';
+    towerOpen=key;renderTower();scrollToTower(key);};
+  function scrollToTower(key){
+    setTimeout(function(){
+      var el=document.getElementById('tower-'+towerSeg+'-'+key);
+      if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},60);}
+  document.querySelectorAll('[data-lb]').forEach(function(b){
+    b.onclick=function(){openLightbox(b.dataset.lb);};});
+  document.querySelectorAll('[data-leader]').forEach(function(b){
+    b.onclick=function(){openDetail(Number(b.dataset.leader));};});
+  bindCards();
   var tq=document.getElementById('towerQ');
   if(tq)tq.addEventListener('input',function(){towerQuery=this.value;var v=this.value;renderTower();
     var n=document.getElementById('towerQ');n.focus();n.setSelectionRange(v.length,v.length);});
@@ -852,6 +968,9 @@ function init(){
   document.getElementById('soulBtn').onclick = openSouls;
   document.getElementById('sheetWrap').addEventListener('click', function(ev){
     if(ev.target === this) closeSheet();
+  });
+  document.getElementById('lightbox').addEventListener('click', function(ev){
+    if(ev.target === this) closeLightbox();
   });
   loadLocalData(false);
   setTimeout(function(){ checkUpdate(false); }, 800);
