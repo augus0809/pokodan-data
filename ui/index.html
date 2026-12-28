@@ -230,7 +230,7 @@ a{color:var(--accent)}
     </div>
     <div class="statusrow">
       <span class="grow" id="statusLine">載入中…</span>
-      <button class="pill" id="updateBtn">立即更新</button>
+      <button class="pill" id="updateBtn">立即更新同步</button>
       <button class="pill" id="soulBtn">ソウル一覽</button>
     </div>
     <div class="chips" id="elementChips"></div>
@@ -875,7 +875,7 @@ function loadBundled(){ loadLocalData(false); }
 
 function finishCheck(){
   checkingUpdate = false;
-  if(manualUpdate) finishUpdateBtn(updateMsg || '立即更新');
+  if(manualUpdate) finishUpdateBtn(updateMsg.indexOf('已同步')===0 ? '已同步' : (updateMsg || '立即更新同步'));
   manualUpdate = false; renderStatus();
 }
 window.onDataDownloaded = function(updatedAt){
@@ -889,11 +889,11 @@ window.onDataDownloaded = function(updatedAt){
   }
   if(next > cur || !DATA){
     loadLocalData(true);
-    updateMsg = '已更新';
+    updateMsg = manualUpdate ? '已同步（有新資料）' : '已更新';
   } else {
     // 同一 updatedAt 也可能是同時間重推的修正版：手動更新時重載快取
     if(manualUpdate && next && next === cur) loadLocalData(true);
-    updateMsg = manualUpdate ? '已是最新' : '';
+    updateMsg = manualUpdate ? '已同步（已是最新）' : '';
   }
   finishCheck();
 };
@@ -904,11 +904,11 @@ window.onDataFetched = function(text){
     var next = json.updatedAt ? Date.parse(json.updatedAt) : 0;
     if(next > cur || !DATA || (manualUpdate && next && next === cur)){
       applyData(json);
-      updateMsg = next > cur ? '已更新' : '已是最新';
+      updateMsg = manualUpdate ? (next > cur ? '已同步（有新資料）' : '已同步（已是最新）') : (next > cur ? '已更新' : '已是最新');
     } else {
-      updateMsg = manualUpdate ? '已是最新' : '';
+      updateMsg = manualUpdate ? '已同步（已是最新）' : '';
     }
-  } catch(e){ updateMsg = manualUpdate ? '更新失敗' : ''; }
+  } catch(e){ updateMsg = manualUpdate ? '同步失敗' : ''; }
   finishCheck();
 };
 window.onDataFetchError = function(){
@@ -917,8 +917,8 @@ window.onDataFetchError = function(){
     fetchRemoteData();
     return;
   }
-  updateMsg = manualUpdate ? '更新失敗（用現有資料）' : '';
-  if(manualUpdate) finishUpdateBtn('更新失敗');
+  updateMsg = manualUpdate ? '同步失敗（用現有資料）' : '';
+  if(manualUpdate) finishUpdateBtn('同步失敗');
   checkingUpdate = false;
   manualUpdate = false; renderStatus();
 };
@@ -930,7 +930,7 @@ function setUpdateBtn(text, disabled){
 }
 function finishUpdateBtn(text){
   setUpdateBtn(text, false);
-  setTimeout(function(){ setUpdateBtn('立即更新', false); }, 2500);
+  setTimeout(function(){ setUpdateBtn('立即更新同步', false); }, 2500);
 }
 function fetchRemoteData(){
   // 加時間參數繞過 raw/jsDelivr CDN 快取，否則推了新版也可能抓到舊檔
@@ -950,7 +950,7 @@ function checkUpdate(manual){
   checkingUpdate = true;
   lastCheckAt = Date.now();
   manualUpdate = !!manual; fetchIdx = 0;
-  if(manual){ updateMsg = '更新中…'; renderStatus(); setUpdateBtn('更新中…', true); }
+  if(manual){ updateMsg = '同步中…'; renderStatus(); setUpdateBtn('同步中…', true); }
   fetchRemoteData();
 }
 
