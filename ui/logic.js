@@ -82,11 +82,49 @@
     return { active: active, ended: ended };
   }
 
-  // 聯動判斷（資料驅動）：進行中的聯動扭蛋才顯示聯動分頁；
-  // 聯動結束自動拿掉，下次新聯動資料進來自動新增，名稱依聯動。
-  function isCollabBanner(b) {
+  // 聯動判斷（資料驅動，與 Muse 版 server/src/collab.ts 同規則）：
+  // 進行中的聯動扭蛋才顯示聯動分頁；結束自動拿掉，新聯動自動新增。
+  // data.gacha.collab 是 Muse 版偵測結果隨資料同步過來的，優先採用，
+  // 兩邊判斷才不會分岔；舊快取沒有該欄位時才用本機規則推斷。
+  var EVA_DEADLINE = Date.parse('2026-12-27T23:59:00+09:00');
+  function bannerEndsAt(b, now) {
+    if (!b) return null;
+    if (b.endsAt != null) return b.endsAt;
+    // EVA 池期間曾解析不到 endsAt；已知截止後不可讓舊快取把分頁留著
+    var t = now == null ? Date.now() : now;
+    if (t > EVA_DEADLINE &&
+        (/エヴァ/.test(b.nameJa || '') || /EVA/.test(b.nameJa || ''))) {
+      return EVA_DEADLINE;
+    }
+    return null;
+  }
+  function pickupDexesOf(b) {
+    var dexes = [];
+    ((b && b.pickups) || []).forEach(function (p) {
+      [p.character, p.maxForm].concat(p.evolved || []).forEach(function (x) {
+        if (x && x.dexNo && dexes.indexOf(x.dexNo) < 0) dexes.push(x.dexNo);
+      });
+    });
+    return dexes;
+  }
+  function isCollabBanner(b, byDex) {
     if (!b) return false;
-    return /コラボ/.test(b.nameJa || '') || /聯動/.test(b.nameZh || '');
+    if (/コラボ/.test(b.nameJa || '') || /聯動/.test(b.nameZh || '')) return true;
+    // 名稱沒寫聯動的限定池：pickup 多數為同系列聯動型角色也算
+    // （常駐池不算，塔扭蛋會長期放舊聯動角色）。
+    if (/常時/.test(b.periodJa || '') || !byDex) return false;
+    var resolved = 0, collabCount = 0, series = {};
+    pickupDexesOf(b).forEach(function (dex) {
+      var c = byDex[dex];
+      if (!c) return;
+      resolved++;
+      if (c.series && (c.typesZh || []).indexOf('聯動') >= 0) {
+        collabCount++;
+        series[c.series] = true;
+      }
+    });
+    return Object.keys(series).length > 0 && collabCount >= 3 &&
+      collabCount * 2 >= resolved;
   }
   function collabLabel(b) {
     var zh = String((b && b.nameZh) || '')
@@ -97,18 +135,45 @@
       .replace(/コラボ(ガチャ)?(第[0-9０-９]+[彈弾])?/g, '').trim();
     return ja || '聯動';
   }
-  function isCollabActive(b, now) {
-    if (!isCollabBanner(b)) return false;
+  function isCollabActive(b, now, byDex) {
+    if (!isCollabBanner(b, byDex)) return false;
     var t = now == null ? Date.now() : now;
     if (b.startsAt != null && b.startsAt > t) return false; // 尚未開始不顯示
-    return isBannerActive(b, t);
+    var endsAt = bannerEndsAt(b, t);
+    return endsAt == null || endsAt > t;
   }
   // 回傳進行中聯動清單（同聯動多彈合併）：[{id,label,tabLabel,banners,series,pickupDexes,endsAt}]
   function activeCollabs(data, now) {
-    var banners = ((data && data.gacha && data.gacha.banners) || [])
-      .filter(function (b) { return isCollabActive(b, now); });
     var byDex = {};
     ((data && data.characters) || []).forEach(function (c) { byDex[c.dexNo] = c; });
+    var allBanners = (data && data.gacha && data.gacha.banners) || [];
+    var t = now == null ? Date.now() : now;
+    // Muse 版偵測結果（exportgacha 的 collab）優先：名稱對得上池子才用，
+    // 且仍以本機時間檢查未開始／已結束，舊快取不會把結束的分頁留著。
+    var synced = data && data.gacha && data.gacha.collab;
+    if (synced && (synced.bannerNamesJa || []).length) {
+      var matched = allBanners.filter(function (b) {
+        return synced.bannerNamesJa.indexOf(b.nameJa) >= 0 &&
+          !(b.startsAt != null && b.startsAt > t) &&
+          (bannerEndsAt(b, t) == null || bannerEndsAt(b, t) > t);
+      });
+      if (matched.length) {
+        var label = synced.titleZh || synced.titleJa || '聯動';
+        var pickupDexes = [];
+        matched.forEach(function (b) {
+          pickupDexesOf(b).forEach(function (dex) {
+            if (pickupDexes.indexOf(dex) < 0) pickupDexes.push(dex);
+          });
+        });
+        return [{ id: label, label: label, tabLabel: label + ' 聯動',
+                  banners: matched, series: synced.series || [],
+                  pickupDexes: pickupDexes, endsAt: synced.endsAt || null }];
+      }
+      return [];
+    }
+    var banners = allBanners.filter(function (b) {
+      return isCollabActive(b, now, byDex);
+    });
     var groups = {}, order = [];
     banners.forEach(function (b) {
       var label = collabLabel(b);
